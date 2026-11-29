@@ -53,7 +53,8 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
 .stats b{font-family:var(--mono);font-size:26px;font-variant-numeric:tabular-nums}
 #dash{display:flex;flex-direction:column;gap:6px;background:rgba(10,20,30,.7);border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:min(420px,100%)}
 #dash .dt{font-size:20px;color:var(--dim)}
-#dash .dr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:20px}
+#dash .dr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;font-size:20px}
+#dash .dr .tr{grid-column:1/-1}
 #dash .tr{height:10px;border-radius:5px;background:#12202c;overflow:hidden}
 #dash .tr i{display:block;height:100%;width:0;border-radius:5px;transition:width 1.2s ease}
 #dash .pc{font-family:var(--mono);font-variant-numeric:tabular-nums}
@@ -139,7 +140,7 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
   #card{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-height:36vh;overflow:auto;padding:14px 16px}
   #card h2{font-size:24px}
   #card>.acts{bottom:-14px;margin:0 -16px -14px;padding:8px 16px 10px}
-  #ctl{bottom:auto;top:calc(230px + env(safe-area-inset-top,0px))}
+  #ctl{bottom:auto;top:calc(250px + env(safe-area-inset-top,0px))}
   #dash{padding:8px 12px}#dash .dr{font-size:16px;gap:8px}#dash .dt{font-size:16px}#ctl .btn{padding:6px 10px}
   #hint{display:none}
   .moon span{display:none}.moon.sel span{display:block}
@@ -447,8 +448,8 @@ api('me').then(d=>d.authed?loadHistory():showLogin()).catch(showLogin);
 /* 🛰 Mac 硬碟儀表板 */
 async function loadDisk(){try{const r=await fetch('/api/jarvis/disk');const d=await r.json();const box=$('dash');box.querySelectorAll('.dr').forEach(x=>x.remove());$('dashMsg').hidden=true;
   (d.disks||[]).forEach(k=>{const row=document.createElement('div');row.className='dr';
-    if(k.offline){row.innerHTML=`<span>${k.name}</span><span class="tr"></span><span class="pc" style="color:var(--warn)">沒接上</span>`;}
-    else{const col=k.pct>=90?'#ff7a7a':k.pct>=75?C.warn:C.work;row.innerHTML=`<span>${k.name}</span><span class="tr"><i style="background:${col}"></i></span><span class="pc">${k.pct}%<small style="color:var(--dim)">（${k.used}／${k.total} GB）</small></span>`;
+    if(k.offline){row.innerHTML=`<span>${k.name}</span><span class="pc" style="color:var(--warn)">沒接上</span><span class="tr"></span>`;}
+    else{const col=k.pct>=90?'#ff7a7a':k.pct>=75?C.warn:C.work;row.innerHTML=`<span>${k.name}</span><span class="pc">${k.pct}%<small style="color:var(--dim)">（${k.used}／${k.total} GB）</small></span><span class="tr"><i style="background:${col}"></i></span>`;
       requestAnimationFrame(()=>requestAnimationFrame(()=>row.querySelector('i').style.width=k.pct+'%'));}
     box.append(row);});}
   catch(_){$('dashMsg').textContent='讀不到硬碟資料';}}
