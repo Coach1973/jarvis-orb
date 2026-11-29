@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="大樹教練的 AI 團隊、工作系統、人脈、顧問師天團、結繩領導學與 BNI 商務團隊，畫成一個會轉的星系：點星球飛進去，看每個成員現在的狀況。">
+<meta name="description" content="大樹教練的工作宇宙：BNI 星系、人才資料庫、大樹小講、協會星系、結繩領導學、AI 團隊、聯動工作流、大樹入口全部作品。點一顆，它變成中心，裡面的項目圍著它轉；可以搜尋、看關聯。">
 <title>賈維斯星球</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-/* 版面：整頁是太空控制室。中央金色星球＝大樹教練，六顆星球邊自轉邊繞著轉；右側（手機為下方）說明卡，用一道光線連到點中的星球。刻意只做深色一種外觀 */
+/* 版面：整頁是太空控制室。中間是「現在這一層」的中心星球，裡面的項目沿著傾斜的軌道圍著轉（前面大、後面小＝立體感）。
+   點有東西的星球 → 它飛到中間變成新中心；點中間那顆 → 回上一層。右上說明卡、右下賈維斯總櫃檯。刻意只做深色一種外觀 */
 :root{
-  --bg:#05090f; --panel:rgba(10,20,30,.9); --line:#22394b; --fg:#e8f0f5; --dim:#9cb2c1;
+  --bg:#05090f; --panel:rgba(10,20,30,.92); --line:#22394b; --fg:#e8f0f5; --dim:#9cb2c1;
   --core:#ffd36b; --ai:#5fd4e6; --work:#7fe0a8; --life:#f2a3c9; --warn:#f0c062;
   --body:"Noto Sans TC","PingFang TC","Heiti TC",sans-serif; --mono:"JetBrains Mono","SF Mono",Menlo,monospace;
   color-scheme:dark;
@@ -18,7 +19,7 @@ html,body{height:100%}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:20px;overflow:hidden;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit}
+button,input{font:inherit;color:inherit}
 #stars,#fx,#sky{position:fixed;inset:0}
 #stars{width:100%;height:100%}
 #fx{width:100%;height:100%;pointer-events:none;z-index:4}
@@ -26,29 +27,42 @@ button{font:inherit;color:inherit}
 #stage{position:fixed;inset:0;transition:filter 1.2s ease}
 body.opening #stage{filter:blur(14px) brightness(.6)}
 
-/* 星球 */
+/* 星球（中心與「裡面還有東西」的子星球） */
 .pl{position:absolute;left:0;top:0;border:0;background:none;padding:0;cursor:pointer;transform-origin:center;will-change:transform}
 .pl img{display:block;width:100%;height:100%;mix-blend-mode:screen;border-radius:50%;transition:filter .3s;filter:hue-rotate(var(--hue,0deg));animation:spin var(--spd,60s) linear infinite}
-.pl:hover img,.pl:focus-visible img{filter:hue-rotate(var(--hue,0deg)) brightness(1.25)}
+.pl:hover img,.pl:focus-visible img{filter:hue-rotate(var(--hue,0deg)) brightness(1.3)}
 @keyframes spin{to{transform:rotate(360deg)}}
-.pl .nm{position:absolute;left:50%;top:100%;transform:translate(-50%,2px);white-space:nowrap;font-size:20px;font-weight:700;text-shadow:0 0 8px #000,0 0 3px #000}
-.pl.sel::after{content:"";position:absolute;inset:-8%;border-radius:50%;border:2px solid currentColor;opacity:.7;animation:ring 1.6s ease-out infinite}
+.pl .nm{position:absolute;left:50%;top:100%;transform:translate(-50%,2px);white-space:nowrap;font-size:20px;font-weight:700;text-shadow:0 0 8px #000,0 0 3px #000;pointer-events:none}
+.pl .cnt{position:absolute;right:2%;top:2%;min-width:30px;height:30px;padding:0 8px;border-radius:15px;background:#0a1620;border:1px solid currentColor;font-family:var(--mono);font-size:16px;line-height:28px;text-align:center;pointer-events:none}
+.pl .cnt.wn{color:var(--warn)}
+.pl.center .nm{font-size:24px}
+.pl.sel::after{content:"";position:absolute;inset:-8%;border-radius:50%;border:2px solid currentColor;opacity:.7;animation:ring 1.6s ease-out infinite;pointer-events:none}
 @keyframes ring{from{transform:scale(.92);opacity:.8}to{transform:scale(1.12);opacity:0}}
 .pl:focus-visible{outline:none}
 .pl:focus-visible .nm{text-decoration:underline}
 
-/* 成員小星 */
-.moon{position:absolute;left:0;top:0;border:0;background:none;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transform:translate(-50%,-50%);transition:opacity .4s}
-.moon i{width:20px;height:20px;border-radius:50%;background:currentColor;box-shadow:0 0 14px 4px currentColor}
-.moon span{font-size:20px;white-space:nowrap;color:var(--fg);text-shadow:0 0 8px #000,0 0 3px #000}
+/* 項目小星（點了直接打開網頁）：立體光球 */
+.moon{position:absolute;left:0;top:0;border:0;background:none;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transform-origin:center top;transition:opacity .3s}
+.moon i{width:var(--d,26px);height:var(--d,26px);border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0,currentColor 38%,rgba(0,0,0,.85) 100%);box-shadow:0 0 18px 3px color-mix(in srgb,currentColor 55%,transparent)}
+.moon span{font-size:20px;max-width:12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg);text-shadow:0 0 8px #000,0 0 3px #000}
+.moon .no{font-family:var(--mono);font-size:16px;color:var(--dim)}
 .moon.sel i{outline:3px solid #fff;outline-offset:4px}
+.moon.dense span,.moon.narrow span{max-width:6.5em}
+.pl.narrow .nm,.pl.dense .nm{font-size:17px}
+.pl.dense:not(.front):not(.sel):not(:hover):not(:focus-visible) .nm{display:none}
+.moon.dense:not(.front):not(.sel):not(:hover):not(:focus-visible) span:not(.no){display:none}
+.moon.dense .no{display:none}
 .moon.wn i{animation:blink 1.4s ease-in-out infinite}
+.moon.todo i{background:none;border:2px dashed currentColor;box-shadow:none}
+.moon.hit i{outline:3px solid var(--core);outline-offset:6px;animation:blink .8s ease-in-out 4}
 @keyframes blink{50%{opacity:.35}}
 .moon:focus-visible{outline:2px solid var(--fg);border-radius:10px}
 
-header{position:fixed;z-index:5;top:env(safe-area-inset-top,0px);left:0;padding:16px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:min(620px,100vw)}
-header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
-.stats{display:flex;gap:18px;flex-wrap:wrap}
+header{position:fixed;z-index:6;top:env(safe-area-inset-top,0px);left:0;padding:16px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px;max-width:min(560px,100vw);pointer-events:none}
+header>*{pointer-events:auto}
+header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em;pointer-events:none}
+@media (min-width:901px){header{flex-direction:row;flex-wrap:wrap;align-items:center;max-width:calc(100vw - 480px);column-gap:22px}header h1{font-size:30px}#find{width:min(420px,100%)}#dash{width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:18px;padding:8px 14px}#dash .dr{min-width:200px}}
+.stats{display:flex;gap:18px;flex-wrap:wrap;pointer-events:none}
 .stats div{display:flex;align-items:baseline;gap:6px;color:var(--dim)}
 .stats b{font-family:var(--mono);font-size:26px;font-variant-numeric:tabular-nums}
 #dash{display:flex;flex-direction:column;gap:6px;background:rgba(10,20,30,.7);border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:min(420px,100%)}
@@ -59,28 +73,52 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
 #dash .tr i{display:block;height:100%;width:0;border-radius:5px;transition:width 1.2s ease}
 #dash .pc{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
-#card{position:fixed;z-index:6;right:max(16px,env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));width:min(420px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;backdrop-filter:blur(8px);overflow:hidden}
-#card .bar{position:absolute;left:0;top:0;height:3px;width:0;background:var(--core)}
-#card .tag{font-family:var(--mono);font-size:20px;letter-spacing:.08em}
-#card h2{margin:0;font-size:28px}
-#card dl{margin:0;display:grid;gap:8px}
+/* 搜尋 */
+#find{position:relative;width:min(420px,100%)}
+#q{width:100%;font-size:20px;background:#08131d;color:var(--fg);border:1px solid #2a6070;border-radius:12px;padding:10px 14px 10px 44px}
+#q:focus{outline:2px solid var(--ai);outline-offset:0}
+#find::before{content:"🔍";position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none}
+#res{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:min(60vh,520px);overflow:auto;background:#0b1823;border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:4px;z-index:9}
+#res button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:none;border:0;border-radius:8px;padding:8px 10px;cursor:pointer}
+#res button:hover,#res button:focus-visible,#res button.on{background:#10303b;outline:none}
+#res small{color:var(--dim);font-size:16px}
+#res .none{color:var(--dim);padding:8px 10px}
+
+/* 麵包屑：現在在哪一層 */
+#crumb{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:min(760px,calc(100vw - 32px))}
+#crumb button{background:#0b1f28;border:1px solid var(--line);border-radius:999px;padding:4px 14px;cursor:pointer;font-size:20px}
+#crumb button:last-child{border-color:currentColor;font-weight:700}
+#crumb i{color:var(--dim);font-style:normal}
+#pager{display:flex;gap:8px;align-items:center}
+#pager span{font-family:var(--mono);color:var(--dim)}
+#legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--dim);font-size:20px}
+#legend b{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-right:4px}
+
+#card{position:fixed;z-index:6;right:max(16px,env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));width:min(420px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;backdrop-filter:blur(8px);overflow:auto;max-height:calc(100vh - max(320px,46vh) - 48px)}
+#card .bar{position:absolute;left:0;top:0;height:3px;width:100%;background:var(--core)}
+#card .tag{font-size:20px;color:var(--dim)}
+#card h2{margin:0;font-size:28px;line-height:1.35}
+#card dl{margin:0;display:grid;gap:10px}
 #card dt{color:var(--dim);font-size:20px}
-#card dd{margin:0}
+#card dd{margin:0;line-height:1.6}
 .links{display:flex;flex-direction:column;gap:6px}
-.links a{display:block;text-decoration:none;font-size:20px;color:var(--fg);background:#0b1f28;border:1px solid #2a6070;border-radius:10px;padding:8px 12px}
+.links a,.links button{display:block;width:100%;text-align:left;text-decoration:none;font-size:20px;color:var(--fg);background:#0b1f28;border:1px solid #2a6070;border-radius:10px;padding:8px 12px;cursor:pointer}
 .links a::after{content:" ↗";color:var(--ai)}
-.links a:hover,.links a:focus-visible{border-color:var(--ai);background:#10303b;outline:none}
+.links button::before{content:"↪ ";color:var(--core)}
+.links a:hover,.links a:focus-visible,.links button:hover,.links button:focus-visible{border-color:var(--ai);background:#10303b;outline:none}
+.links small{color:var(--dim);font-size:16px;display:block}
 .say{background:#08131d;border:1px dashed var(--line);border-radius:8px;padding:10px 12px}
 .btn{font-size:20px;background:#10303b;color:var(--ai);border:1px solid #2a6070;border-radius:10px;padding:8px 14px;cursor:pointer}
 .btn:hover{background:#164150}
 .btn:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.btn:disabled{opacity:.4;cursor:default}
 .st{display:inline-block;font-weight:700;padding:0 12px;border-radius:999px}
-.ok{background:#143327;color:#6fe0a8}.wn{background:#3a2e16;color:var(--warn)}
+.ok{background:#143327;color:#6fe0a8}.wn{background:#3a2e16;color:var(--warn)}.gy{background:#1c2630;color:#aab8c4}
 
 #ctl{position:fixed;z-index:6;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 #ctl .row{display:flex;gap:10px;flex-wrap:wrap}
-#hint{color:var(--dim);font-size:20px}
-#hint kbd{font-family:var(--mono);font-size:20px;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--fg)}
+#hint{color:var(--dim);font-size:20px;max-width:330px;line-height:1.5}
+#hint kbd{font-family:var(--mono);font-size:18px;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--fg)}
 
 /* 取景器開場 */
 #open{position:fixed;inset:0;z-index:20;pointer-events:none}
@@ -96,7 +134,7 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
 
 /* 說明書 */
 #guide{position:fixed;inset:0;z-index:30;background:rgba(2,6,10,.72);display:grid;place-items:center;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
-#guide .box{width:min(560px,100%);background:#0b1823;border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px;max-height:90vh;overflow:auto}
+#guide .box{width:min(580px,100%);background:#0b1823;border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px;max-height:90vh;overflow:auto}
 #guide h3{margin:0;font-size:26px}
 #guide .step{font-family:var(--mono);color:var(--core);font-size:20px}
 #guide p{margin:0;line-height:1.7}
@@ -106,10 +144,8 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
 #guide .nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
 .sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin:0 4px}
 
-/* 賈維斯總櫃檯：電腦版固定在右下，說明卡在右上；手機版按按鈕開成全螢幕 */
-#card{max-height:calc(100vh - max(320px,50vh) - 48px);overflow:auto}
-#card>.acts{position:sticky;bottom:-18px;margin:0 -20px -18px;padding:10px 20px 14px;background:#0a141e;border-top:1px solid var(--line)}
-#chat{position:fixed;z-index:7;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100vw - 32px));height:max(320px,50vh);background:var(--panel);border:1px solid #2a6070;border-radius:14px;display:flex;flex-direction:column;backdrop-filter:blur(8px);overflow:hidden;box-shadow:0 0 30px rgba(95,212,230,.12)}
+/* 賈維斯總櫃檯：電腦版固定在右下；手機版按按鈕開成全螢幕 */
+#chat{position:fixed;z-index:7;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100vw - 32px));height:max(320px,46vh);background:var(--panel);border:1px solid #2a6070;border-radius:14px;display:flex;flex-direction:column;backdrop-filter:blur(8px);overflow:hidden;box-shadow:0 0 30px rgba(95,212,230,.12)}
 #chat .hd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
 #chat .hd b{font-size:22px;color:var(--ai);margin-right:auto;white-space:nowrap}
 #chat .hd .busy{font-size:20px;color:var(--warn)}
@@ -133,21 +169,28 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
 #form .btn{padding:8px 12px}
 #login{display:flex;flex-direction:column;gap:10px;padding:16px}
 #login p{margin:0;line-height:1.7;color:var(--dim)}
-#login input{font:inherit;font-size:20px;background:#08131d;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#login input{font-size:20px;background:#08131d;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 #login .err{color:#ff9a8a;min-height:1.4em}
 #chatOpen{display:none}
 .dots3::after{content:"";animation:d3 1.2s steps(4) infinite}
 @keyframes d3{0%{content:""}25%{content:"．"}50%{content:"．．"}75%{content:"．．．"}}
 
-@media (max-width:760px){
+@media (max-width:900px){
+  header{max-width:100vw;right:0;gap:8px;padding:12px 14px}
   header h1{font-size:24px}.stats{gap:12px}.stats b{font-size:22px}
-  #card{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-height:36vh;overflow:auto;padding:14px 16px}
-  #card h2{font-size:24px}
-  #card>.acts{bottom:-14px;margin:0 -16px -14px;padding:8px 16px 10px}
-  #ctl{bottom:auto;top:calc(250px + env(safe-area-inset-top,0px))}
-  #dash{padding:8px 12px}#dash .dr{font-size:16px;gap:8px}#dash .dt{font-size:16px}#ctl .btn{padding:6px 10px}
-  #hint{display:none}
-  .moon span{display:none}.moon.sel span{display:block}
+  #dash{display:none}
+  #find{width:100%}
+  #card{top:auto;bottom:calc(60px + env(safe-area-inset-bottom,0px));max-height:30vh;padding:14px 16px}
+  #card h2{font-size:22px}
+  #ctl{bottom:auto;top:calc(158px + env(safe-area-inset-top,0px));left:14px}
+  #ctl .btn{padding:6px 10px}
+  #hint,#legend{display:none}
+  #crumb{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  #crumb button{font-size:16px;padding:3px 10px}
+  #ctl .btn{font-size:16px;padding:5px 9px}#ctl .row{gap:6px}.lt{display:none}#pager span{font-size:16px}
+  #card{max-height:27vh}
+  .moon span{font-size:16px;max-width:7em}
+  .moon:not(.front):not(.sel) span{display:none}
   #chat{inset:0;width:auto;height:auto;border-radius:0;display:none;padding-top:env(safe-area-inset-top,0px)}
   body.chat-on #chat{display:flex}
   #chat .x{display:block}
@@ -162,8 +205,11 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
   <canvas id="stars"></canvas>
   <div id="sky"></div>
   <svg id="fx" aria-hidden="true">
-    <defs><linearGradient id="lz" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient></defs>
+    <defs>
+      <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9fd8ff"/></marker>
+    </defs>
     <g id="orbits" fill="none" stroke="rgba(160,200,230,.16)" stroke-width="1.2"></g>
+    <g id="flow" fill="none" stroke="#9fd8ff" stroke-width="2.2" stroke-dasharray="7 6"></g>
     <line id="laser" stroke-width="2" stroke-dasharray="6 6"/>
     <circle id="dotA" r="4"/><circle id="dotB" r="4"/>
   </svg>
@@ -172,27 +218,33 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
 <header>
   <h1>賈維斯星球</h1>
   <div class="stats">
-    <div><b id="nAi" style="color:var(--ai)">0</b>位 AI</div>
     <div><b id="nPl" style="color:var(--work)">0</b>顆星球</div>
+    <div><b id="nIt" style="color:var(--ai)">0</b>件作品</div>
     <div><b id="nWn" style="color:var(--warn)">0</b>處黃燈</div>
+  </div>
+  <div id="find" role="search">
+    <input id="q" type="search" autocomplete="off" placeholder="搜尋人名、活動、協會、後台…（按 / ）" aria-label="搜尋賈維斯星球" aria-controls="res">
+    <div id="res" hidden></div>
   </div>
   <div id="dash" aria-label="Mac 硬碟儀表板"><span class="dt">🛰 Mac 硬碟儀表板</span><span class="dt" id="dashMsg">讀取中…</span></div>
 </header>
 
 <aside id="card" aria-live="polite">
   <div class="bar" id="bar"></div>
-  <span class="tag" id="cTag">CORE</span>
+  <span class="tag" id="cTag">大樹教練</span>
   <h2 id="cName">大樹教練</h2>
   <dl>
-    <div id="cLinkBox" hidden><dt>直接打開</dt><dd id="cLinks" class="links"></dd></div>
-    <div><dt>它是誰</dt><dd id="cDesc"></dd></div>
+    <div id="cOpenBox" hidden><dt>直接打開</dt><dd id="cOpen" class="links"></dd></div>
+    <div><dt>它是什麼</dt><dd id="cDesc"></dd></div>
     <div><dt>現在狀況</dt><dd id="cStat"></dd></div>
+    <div id="cAlsoBox" hidden><dt>它也住在</dt><dd id="cAlso" class="links"></dd></div>
+    <div id="cRelBox" hidden><dt>跟它有關的</dt><dd id="cRel" class="links"></dd></div>
     <div><dt>可以這樣問賈維斯</dt><dd class="say" id="cSay"></dd></div>
   </dl>
-  <div class="acts" style="display:flex;gap:10px;flex-wrap:wrap">
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn" id="enter" type="button" hidden>飛進去</button>
     <button class="btn" id="ask" type="button">💬 直接問賈維斯</button>
-    <button class="btn" id="fix" type="button" hidden style="color:var(--warn);border-color:#7a6430;background:#2b2412">🛠 請賈維斯處理這個黃燈</button>
-    <button class="btn" id="enter" type="button" hidden>飛進去看成員</button>
+    <button class="btn" id="fix" type="button" hidden style="color:var(--warn);border-color:#7a6430;background:#2b2412">🛠 請賈維斯處理</button>
   </div>
 </aside>
 
@@ -220,13 +272,15 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
 
 <nav id="ctl" aria-label="操作">
   <div class="row">
-    <button class="btn" id="help" type="button">？ 怎麼玩</button>
-    <button class="btn" id="tour" type="button">▶ 導覽</button>
-    <button class="btn" id="back" type="button" hidden>← 回全景</button>
-    <button class="btn" id="chatOpen" type="button">💬 跟賈維斯說</button>
+    <button class="btn" id="help" type="button" aria-label="怎麼玩">？<span class="lt"> 怎麼玩</span></button>
+    <button class="btn" id="up" type="button" hidden>↩<span class="lt"> 回</span>上一層</button>
+    <button class="btn" id="chatOpen" type="button">💬<span class="lt"> 跟</span>賈維斯<span class="lt">說</span></button>
+    <span id="pager" hidden><button class="btn" id="pgPrev" type="button" aria-label="上一圈">◀<span class="lt"> 上一圈</span></button><span id="pgN">1 / 1</span><button class="btn" id="pgNext" type="button" aria-label="下一圈"><span class="lt">下一圈 </span>▶</button></span>
   </div>
-  <div id="hint">點星球飛進去・再點中間那顆或空白處回全景・<kbd>←</kbd><kbd>→</kbd> 換下一個</div>
+  <div id="legend" hidden><span><b style="background:#7fe0a8"></b>已自動</span><span><b style="background:#f0c062"></b>要您按一下</span><span><b style="border:2px dashed #aab8c4"></b>還沒接</span></div>
+  <div id="hint">點有數字的星球＝飛進去；點小光球＝直接打開網頁；點中間那顆＝回上一層。<kbd>←</kbd><kbd>→</kbd> 換一個、<kbd>Esc</kbd> 回上一層、<kbd>/</kbd> 搜尋</div>
 </nav>
+<div id="crumb" aria-label="現在的位置"></div>
 
 <div id="open" aria-hidden="true"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span><span class="rec">● 對焦中</span><div class="flash"></div></div>
 
@@ -247,162 +301,286 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
 </div>
 
 <script>
-const C={core:'#ffd36b',ai:'#5fd4e6',work:'#7fe0a8',life:'#f2a3c9',sky:'#ffb36b',rpl:'#b99cff',bni:'#ff5a5a',warn:'#f0c062'};
-// 星球：[群組, 圖, 色相偏移, 自轉一圈秒數]
-const PL={coach:['core','core',0,90],h_ai:['ai','ai',0,40],h_work:['work','work',0,50],h_life:['life','life',0,45],h_sky:['sky','sky',0,55],h_rpl:['rpl','rpl',0,48],h_bni:['bni','bni',0,42]};
-// [id, 名稱, 群組, 說明, 狀態(ok/wn), 對 AI 說的一句話, 網址（字串＝點了直接開；陣列＝說明卡列出清單）]
-const N=[
- ['coach','大樹教練','core','所有 AI 與系統都圍著您轉。六顆星球：AI 團隊、工作系統、人脈與生活、顧問師天團、結繩領導學、BNI 商務團隊。','ok','「賈維斯，今天哪裡亮黃燈？」'],
- ['h_ai','AI 團隊','ai','Mac 軍師、Muse、赫米斯，加上 9 個小龍蝦分身；名字後面括號是它住在哪個平台。','ok','「AI 團隊全部報一下狀況」'],
- ['h_work','工作系統','work','活動報名、大樹小講、大樹入口、互動式教材、iSmart 開店平台。','ok','「工作系統有哪裡卡住？」'],
- ['h_life','人脈與生活','life','我們的人脈社群：名片、南應大校友會、協會的家、榮樹下、AI 百人導師團隊、愛心消費運動。','ok','「這週有誰該聯絡？」'],
- ['h_sky','顧問師天團','sky','人才軍火庫：首頁照片牆 64 格，點一下直接打開網頁。','ok','「把 OO 放上顧問師天團」','https://event.bymyway.com/curated/skyteam/'],
- ['h_rpl','結繩領導學','rpl','主站、傘繩 DIY、線上課程、結繩戰報。','ok','「結繩領導學下一場是什麼時候？」'],
- ['h_bni','BNI 商務團隊','bni','真誠、真鑽、真鑫、真貴四個分會，加上大台南分會總表、燈號表、培訓開票。','ok','「真誠分會網站換一張照片」'],
- ['junshi','Mac 軍師（Claude）','ai','Mac 上的 Claude，負責策略判斷、修系統、上架網頁。','ok','「軍師，幫我把這頁改一下」'],
- ['muse','Muse（Meta）','ai','雲端寫手，Mac 與聯想兩個帳號記憶不通，靠信箱交接。','ok','「Muse，讀信後回報結論」'],
- ['hermes','赫米斯（MiniMax）','ai','另一套 AI 閘道，跟分身共用 MiniMax 金鑰。','ok','「赫米斯今天用了多少額度？」'],
- ['b_main','小龍蝦（MiniMax）','ai','主分身，Telegram 與 LINE 都接，跑 MiniMax。','ok','「小龍蝦，幫我查名片」'],
- ['b_kong','孔大哥（電報）','ai','孔大哥專屬，住在 Telegram。','ok','「孔大哥的分身今天回了幾則？」'],
- ['b_peipei','巴哈（電報）','ai','佩佩老師專屬，做海報、簡報，住在 Telegram。','ok','「巴哈今天有沒有卡住？」'],
- ['b_yijing','怡靜（電報）','ai','怡靜 AI 群，住在 Telegram。','ok','「怡靜那邊有待辦嗎？」'],
- ['b_yang','楊尚儒（電報）','ai','楊尚儒老師的分身，住在 Telegram。','ok','「楊尚儒老師的分身狀況如何？」'],
- ['b_shan','杉榕（電報）','ai','大A師兄，BNI 夥伴；11/29 從 VPS 搬到 Mac，住在 Telegram。','ok','「杉榕的簡報再優化一版」'],
- ['b_bni','台南分身（LINE）','ai','LINE 官方帳號「大臺南南區小幫手」。','ok','「台南群組有新問題嗎？」'],
- ['b_rong','榮樹下分身（LINE）','ai','榮樹下 LINE 群。','ok','「榮樹下這週有誰預約？」'],
- ['b_thoughts','教練都在想什麼（LINE）','ai','LINE 官方帳號「教練都在想什麼」，好友來問教練的想法。','ok','「教練都在想什麼這週有誰來問？」'],
- ['w_event','活動報名系統','work','報名、簽到、抽獎後台；報名即時通知群。','ok','「這場活動現在幾人報名？」','https://event.bymyway.com/admin'],
- ['w_talk','大樹小講','work','活動池 14 筆，8 筆還沒標主講／協辦。','wn','「大樹小講還缺哪幾場沒標？」','https://event.bymyway.com/bigtree/'],
- ['w_go','大樹入口','work','501 件作品、12 類；重複 32 筆待整理。','wn','「大樹入口幫我找 OO 那一頁」','https://event.bymyway.com/curated/go/'],
- ['w_edu','互動式教材','work','現場上課用的互動網頁，點下面任一個直接打開。','ok','「下一場用哪個互動頁？」',[
-   ['邀約是一種超能力（實戰訓練）','https://event.bymyway.com/curated/superpower-game/'],['1120 超能力實戰訓練','https://event.bymyway.com/curated/superpower-1120/'],['吸引人才的超能力訓練','https://event.bymyway.com/curated/superpower/'],
-   ['邀約超能力（全方位人才邀約）','https://event.bymyway.com/curated/invite-superpower/'],['時間的秘密','https://event.bymyway.com/curated/time-secret/'],['你的假設對了嗎？（來賓接待）','https://event.bymyway.com/curated/bni-gusest/'],
-   ['BNI 冷卻期標準話術 SOP','https://event.bymyway.com/curated/business-bni/'],['信任資產活教材','https://event.bymyway.com/curated/bni-trust/']]],
- ['w_ismart','iSmart 開店平台','work','30 天試行中，等您登入與訂售價。','wn','「iSmart 試行進度報告」','https://www.bymyway.com.tw/'],
- ['r_main','結繩領導學主站','rpl','兩日工作坊、企業講座、顧問、專書介紹。','ok','「結繩領導學主站換一張照片」','https://event.bymyway.com/curated/rpl-leadership/'],
- ['r_diy','傘繩 DIY','rpl','半天手作；2027 年 3/17 蘭都、4/14 沐藝家。','ok','「傘繩 DIY 現在幾人報名？」','https://event.bymyway.com/curated/rpl-diy/'],
- ['r_class','傘繩線上課程','rpl','購課登記 → 後台開通 → 學員登入。','ok','「傘繩課程這週有新學員嗎？」','https://event.bymyway.com/curated/rpl-class/'],
- ['r_report','結繩戰報','rpl','開課倒數、目標達成率、邀請人統計（要登入）。','ok','「結繩戰報給我最新數字」','https://rpl-workshop.bymyway.com/admin'],
- ['n_zc','真誠分會','bni','真誠分會網站。','ok','「真誠分會網站換一張照片」','https://sincere.bymyway.com/'],
- ['n_zz','真鑽分會','bni','真鑽分會網站。','ok','「真鑽分會網站更新一下」','https://real-diamonds.bymyway.com/'],
- ['n_zx','真鑫分會','bni','真鑫分會網站。','ok','「真鑫分會網站更新一下」','https://zhenxin.bymyway.com/'],
- ['n_zg','真貴籌備會','bni','真貴籌備會網站。','ok','「真貴籌備會網站更新一下」','https://real-wealth.bymyway.com/'],
- ['n_all','大台南南區分會總表','bni','各分會、戰情儀表板、培訓與來賓總覽。','ok','「大台南各分會這週來賓幾位？」','https://chapters.bymyway.com/'],
- ['n_light','燈號表','bni','商務引薦燈號表。','ok','「燈號表誰是紅燈？」','https://event.bymyway.com/bni-traffic/'],
- ['n_inv','BNI 培訓開票','bni','培訓費、入會續約發票紀錄（ezPay）。','ok','「OO 開過票沒？」','https://namecard.bymyway.com/invoice-admin'],
- ['l_card','名片媒合','life','照片丟進資料夾，幾秒自動辨識入庫；這裡可以搜尋。','ok','「幫我查 OO 的名片」','https://namecard.bymyway.com/'],
- ['l_tut','南應大校友會','life','理監事名單、校友之歌、邀請卡產生器。','ok','「幫 OO 做一張邀請卡」','https://event.bymyway.com/tut/'],
- ['l_assoc','協會的家','life','各協會頁面集合。','ok','「協會的家新增一個協會」','https://event.bymyway.com/associations/'],
- ['l_rong','榮樹下','life','官網預約、來賓資料表、Podcast。','ok','「下一集來賓資料補齊了嗎？」','https://event.bymyway.com/curated/rongtree/'],
- ['l_mentor','AI 百人導師團隊','life','AI 百人導師計劃：導師名單與申請。','ok','「AI 百人導師現在幾位？」','https://mentor100.bymyway.com/'],
- ['l_love','百萬人愛心消費運動','life','大A師兄（杉榕）的計畫，目標 2029 年 3 萬家愛心商店。','ok','「愛心消費運動簡報給我最新版」','https://event.bymyway.com/curated/da-a-brother/']
-].map(([id,name,g,desc,st,say,u])=>({id,name,g,desc,st,say,u}));
-const byId=Object.fromEntries(N.map(n=>[n.id,n]));
-const HUBS=Object.keys(PL).filter(k=>k!=='coach'), GOF=Object.fromEntries(HUBS.map(h=>[h,PL[h][0]]));
-const GNAME={core:'CORE・中心',ai:'AI 團隊',work:'工作系統',life:'人脈與生活',sky:'顧問師天團',rpl:'結繩領導學',bni:'BNI 商務團隊'};
-const members=g=>N.filter(n=>n.g===g&&!n.id.startsWith('h_'));
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ========== 資料：星系樹 ==========
+   骨架照教練 11/30 說的分法手寫；裡面的項目大多從「大樹入口」資料（/curated/go/data.js）與後台即時資料（/api/jarvis/live）自動帶出，
+   所以大樹入口多一頁、活動池多一場，星球就跟著多一顆，不用回來改這頁。 */
+const C={core:'#ffd36b',ai:'#5fd4e6',work:'#7fe0a8',life:'#f2a3c9',sky:'#ffb36b',rpl:'#b99cff',bni:'#ff5a5a',flow:'#8fc4ff',go:'#c8e07a',warn:'#f0c062',auto:'#7fe0a8',semi:'#f0c062',todo:'#aab8c4'};
+const IMG={core:['core',0],bni:['bni',0],sky:['sky',0],work:['work',0],life:['life',0],rpl:['rpl',0],ai:['ai',0],flow:['core',170],go:['work',45]};
 const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let G=null,LIVE={};
 
-/* ⑦ 星空粒子：滑鼠移動時慢慢偏移 */
-const cv=$('stars'),cx2=cv.getContext('2d');let W,H,DPR,stars=[],mx=0,my=0,pmx=0,pmy=0;
-function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx2.setTransform(DPR,0,0,DPR,0,0);
-  const fx=$('fx');fx.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  stars=Array.from({length:Math.round(W*H/900)},()=>({x:Math.random()*W,y:Math.random()*H,z:Math.random(),tw:Math.random()*6}));}
+const short=n=>{const p=String(n||'').split(/\s*[｜|]\s*/);let s=p[0];if(s.length<4&&p[1])s+='｜'+p[1];return s.length>22?s.slice(0,21)+'…':s;};
+const uniq=a=>{const s=new Set();return a.filter(x=>x&&x.u?(s.has(x.u)?false:(s.add(x.u),true)):!!x);};
+const it2n=x=>x&&({name:short(x.n),full:x.n,u:x.u,desc:x.d||'',k:x.k||''});
+const byU=u=>G?G.items.find(x=>x.u===u):null;
+const pick=us=>uniq(us.map(u=>it2n(byU(u))));
+const ser=(sid,t)=>{if(!G)return[];const s=G.series.find(s=>s.id===sid);if(!s)return[];return uniq((t?s.groups.filter(g=>g.t===t):s.groups).flatMap(g=>g.i).map(i=>it2n(G.items[i])));};
+const cat=id=>{if(!G)return[];const c=G.cats.find(c=>c.id===id);return c?uniq(c.i.map(i=>it2n(G.items[i]))):[];};
+const q=(re,arch)=>G?uniq(G.items.filter(x=>(arch||!/archive|admin/.test(x.k||''))&&re.test(x.n+' '+(x.d||'')+' '+x.u)).map(it2n)):[];
+const H=(name,g,desc,kids,o={})=>({name,g,desc,kids,...o});
+const L=(name,desc,o={})=>({name,full:name,desc,...o});
+
+function eduList(){const RN=/互動式?(教材|網頁|工作坊|頁|闖關|專場)|實戰訓練|活教材/,RD=/互動式?(教材|工作坊|專場|闖關)|活教材/;
+  const hand=pick(['https://event.bymyway.com/curated/superpower-game/','https://event.bymyway.com/curated/superpower-1120/','https://event.bymyway.com/curated/superpower/','https://event.bymyway.com/curated/invite-superpower/','https://event.bymyway.com/curated/time-secret/','https://event.bymyway.com/curated/bni-gusest/','https://event.bymyway.com/curated/business-bni/','https://event.bymyway.com/curated/bni-trust/']);
+  return G?uniq([...hand,...G.items.filter(x=>!/admin|archive/.test(x.k||'')&&!/[?]key=|\/pv\//.test(x.u)&&x.u.includes('event.bymyway.com')&&(RN.test(x.n)||RD.test(x.d||''))).map(it2n)]):[];}
+
+function eventNodes(){return (LIVE.events||[]).map(e=>{const need=e.own&&e.bt&&e.up&&!e.signup;
+  return {name:short(e.t),full:e.t,u:e.u,desc:`${e.up?'下一場':'剛辦完'} ${e.date.slice(5).replace('-','/')}・${e.role||'角色未判'}`+(e.bt?'・在大樹小講上':'')+(e.signup?'・已掛大樹報名系統':'・沒掛大樹報名系統'),
+    st:need?'wn':'ok',warn:need?'這場在大樹小講上，但還沒掛大樹報名系統。':'',no:e.date.slice(5).replace('-','/'),say:`「${short(e.t)}現在幾人報名？」`};});}
+
+// 聯動工作流：每一步標「已自動／要您按一下／還沒接」。步驟照現在系統真實的樣子寫（2026-11-30 盤點）。
+const S=(name,st,desc,u)=>({name,full:name,st,desc,u,step:1});
+function flows(){const T=LIVE.talent||{},ev=LIVE.events||[],noSign=ev.filter(e=>e.own&&e.up&&!e.signup).length;
+  const F=(name,desc,steps)=>{const a=steps.filter(s=>s.st==='auto').length,b=steps.filter(s=>s.st==='semi').length,c=steps.filter(s=>s.st==='todo').length;
+    return H(name,'flow',desc+`\n${steps.length} 步：已自動 ${a}、要您按一下 ${b}、還沒接 ${c}。`,steps.map((s,i)=>({...s,no:i+1})),{flow:1});};
+  return [
+  F('活動頁 → 報名 → 大樹小講','設計好活動網頁之後，一路接到報名系統、大樹小講、報名通知。',[
+    S('用 TAVA／MUSE 做活動頁','semi','教練在手機把需求丟給 TAVA，或叫軍師用 MUSE 一行指令做。','https://coach1973.github.io/tava-to-claude/'),
+    S('上架策展中心','auto','推上 GitHub 就自動上線到 event.bymyway.com，給短網址。'),
+    S('收進大樹入口','auto','上架當下自動重建大樹入口並分好類，賈維斯星球也跟著多一顆。','https://event.bymyway.com/curated/go/'),
+    S('判斷大樹主講／協辦','auto','後台讀網頁自動判斷大樹教練的角色；主講、同台自動放進大樹小講，協辦只留紀錄。'),
+    S('掛上報名系統','semi',`現在要跟軍師說一句「加上報名」才會建報名表。最近大樹主講／同台的場次，有 ${noSign} 場還沒掛大樹報名系統（有些是用協會自己的報名）。`,'https://event.bymyway.com/admin/sessions'),
+    S('出現在大樹小講','auto','主講、同台、還有未來場次的，自動列上大樹小講。','https://event.bymyway.com/bigtree/'),
+    S('報名即時通知群','auto','有人報名，Telegram「活動報名即時通知」群馬上收到。')]),
+  F('TAVA 出圖 → 小龍蝦 → 接回網頁','TAVA 跑完給出圖指令，交給小龍蝦出圖，再把圖接回設計好的網頁。',[
+    S('TAVA 跑完給出圖指令','auto','TAVA 交接包裡附 image-prompts，每張圖要畫什麼都寫好了。','https://www.tava-ai.com/chat'),
+    S('交給小龍蝦出圖（LK888）','semi','現在要把指令丟給小龍蝦或軍師，用 LK888 照專案畫風出圖。','https://coach1973.github.io/ai-go/lk888-inject.html'),
+    S('出圖完成通知賈維斯','todo','還沒接：小龍蝦畫完不會主動通知賈維斯或軍師。'),
+    S('自動接回設計好的網頁','todo','還沒接：要有人把圖放回網頁、重新上架。'),
+    S('上架並給網址','auto','接回之後推上去，自動上線、收進大樹入口。')]),
+  F('人才進資料庫 → 到處使用','一個人做好個人品牌頁，就進人才資料庫，之後協會、峰會、導師團都能直接調用。',[
+    S('做個人品牌頁（MUSE）','semi','照個人品牌頁鐵律做，一定要有本人照。','https://coach1973.github.io/tava-to-claude/muse.html'),
+    S('上架後自動進「未上架人才」','auto',`策展上架當下，像個人頁的自動加進未上架名單。現在未上架 ${T.pending??'—'} 位。`),
+    S('教練勾選上架顧問師天團','semi',`在後台勾選就上架。現在已上架 ${T.published??'—'} 位（前段顧問師 ${T.front??'—'} 位）。`,'https://event.bymyway.com/skyteam/admin'),
+    S('自動重產邀請函名單','auto','上架或下架之後，邀請函名單自動重做並推上線。','https://event.bymyway.com/curated/team-invite-muse/'),
+    S('調派到協會顧問團','semi','例如把 10 位顧問放進中華新媒體影音發展協會；現在跟軍師說要調誰。','https://event.bymyway.com/curated/nmda/'),
+    S('真 AI 線上峰會・百人導師・理監事','semi','同一批人才資料，也拿去真 AI 線上峰會、AI 百人導師、校友會理監事顧問團。','https://event.bymyway.com/curated/zhen-ai-summit/')]),
+  F('名片 → 資料庫 → 媒合','拍名片就入庫，之後找人才、找專業、產業鏈媒合都查得到。',[
+    S('傳照片＋「名片」兩個字','auto','LINE 或 Telegram 都行，照片自動存進名片資料夾。'),
+    S('自動辨識入庫','auto','幾秒到十幾秒內辨識完成，寫進名片資料庫。','https://namecard.bymyway.com/'),
+    S('找人才・找專業','auto','直接搜尋，或看產業鏈媒合總覽。','https://namecard.bymyway.com/find')]),
+  F('BNI 培訓開票','培訓費、入會續約的發票，查、開、記一條龍。',[
+    S('查有沒有開過','auto','問賈維斯「OO 開過票沒」，兩套紀錄一起查。'),
+    S('開發票（ezPay）','semi','金額與買受人跟教練確認後開立。','https://namecard.bymyway.com/invoice-admin'),
+    S('開完寫回紀錄','semi','開成功的同一輪，軍師把紀錄寫回培訓資料庫。','https://coach1973.github.io/BNI-Training/')])];}
+
+function buildTree(){const T=LIVE.talent||{},st=G?G.stats:{all:0,cats:0};
+  const assoc=(name,re,desc)=>H(name,'life',desc,()=>q(re));
+  const bot=(name,desc)=>L(name,desc,{say:`「${name.replace(/（.*/,'')}今天有沒有卡住？」`});
+  return H('大樹教練','core','您經手的每一件事，分成八顆星球圍著您轉。點任何一顆，它會飛到中間，裡面的項目圍著它轉；再點中間那顆就回上一層。',[
+  H('BNI 星系','bni','您的事業本體：每天看的戰情、信用証與開發票等後台、各分會網站、培訓教材、團隊計畫。',[
+    H('每天看的戰情','bni','全區戰情儀表板、培訓總覽、來賓總覽、邀約排行、燈號表。',()=>ser('bni','最常看')),
+    H('後台系統','bni','信用証追蹤、開發票、培訓紀錄、名片資料庫、找人才、產業鏈媒合、大台南小幫手。',()=>ser('bni','後台')),
+    H('各分會','bni','真誠、真鑽、真鑫、真貴、Team 01，加上大台南南區分會總表與培訓行事曆。',()=>uniq([...pick(['https://chapters.bymyway.com/','https://event.bymyway.com/tainan-calender/']),...ser('bni','各分會戰情儀表板')])),
+    H('培訓教材','bni','上台用的互動教材與工作坊頁。',()=>pick(['https://event.bymyway.com/curated/superpower/','https://event.bymyway.com/curated/a-to-b/','https://event.bymyway.com/curated/time-secret/','https://event.bymyway.com/curated/bni-story/','https://event.bymyway.com/curated/bni-gusest/','https://event.bymyway.com/curated/bni-trust/','https://event.bymyway.com/curated/business-bni/','https://event.bymyway.com/curated/bni-workshop/'])),
+    H('團隊計畫','bni','全世界最優秀的團隊計畫、組隊筆記、AI 企業團隊戰略、百人軍火庫、信任遊戲。',()=>uniq([...ser('bnipick').filter(x=>/團隊|軍火庫|組隊|DNA|信任/.test(x.full)),...ser('team','計劃核心頁')])),
+    H('BNI 全部作品','bni','大樹入口「BNI 商務團隊」分類的全部網頁。',()=>cat('bni'))]),
+  H('人才資料庫','sky',`主力戰線：顧問師天團已上架 ${T.published??'—'} 位、未上架 ${T.pending??'—'} 位。做網頁的工具、上下架後台、人才調到哪裡用，都在這裡。`,[
+    H('顧問師天團','sky','人才軍火庫首頁照片牆、未上架人才、AI 客服統計、團隊邀請函、為你轉身。',()=>pick(['https://event.bymyway.com/curated/skyteam/','https://event.bymyway.com/skyteam/admin','https://event.bymyway.com/concierge/admin?site=skyteam','https://event.bymyway.com/curated/team-invite-muse/','https://event.bymyway.com/curated/turnforyou/'])),
+    H('做網頁：TAVA × MUSE','sky','手機丟給 TAVA、MUSE 一行指令、網頁一鍵導入、生圖／出圖／策展一鍵注入、綜合指令集。',()=>uniq([...pick(['https://www.tava-ai.com/chat','https://muse.ai/','https://coach1973.github.io/bigtree-web-guide/']),...ser('team','網頁製作神器'),...pick(['https://coach1973.github.io/ai-go/biz-web-inject.html','https://coach1973.github.io/ai-go/curation-inject.html','https://coach1973.github.io/course-signup-playbook/'])])),
+    H('人才上下架','sky','誰上架、誰下架，都在這幾個後台勾選。',()=>pick(['https://event.bymyway.com/skyteam/admin','https://event.bymyway.com/curation/admin','https://event.bymyway.com/campaign/admin','https://namecard.bymyway.com/team/login?next=/admin/team','https://mentor100.bymyway.com/admin/login?next=/admin','https://team.bymyway.com/admin'])),
+    H('人才用到哪裡','sky','同一批人才資料，拿去協會顧問團、真 AI 線上峰會、AI 百人導師、校友會理監事都能用。',()=>pick(['https://event.bymyway.com/curated/nmda/','https://event.bymyway.com/curated/zhen-ai-summit/','https://event.bymyway.com/curated/real-ai/','https://event.bymyway.com/curated/turnforyou/','https://mentor100.bymyway.com/','https://event.bymyway.com/tut/','https://event.bymyway.com/curated/tut-membership/','https://team.bymyway.com/'])),
+    H('個人品牌頁','sky','大樹入口「人物・個人品牌」分類的全部個人頁。',()=>cat('people'))]),
+  H('大樹小講','work','辦活動的星球：最近的場次直接圍著轉，另外還有互動式教材、活動後台與現場工具、全部課程活動。',()=>[
+    ...eventNodes(),
+    H('互動式教材','work','現場上課用的互動網頁；大樹入口有新的會自動加進來。',eduList),
+    H('活動後台與現場工具','work','場次管理、活動後台、課程上架、簽到、抽獎、掃描檔、教材後台。',()=>pick(['https://event.bymyway.com/bigtree/','https://event.bymyway.com/admin/sessions','https://event.bymyway.com/admin/login?next=/admin','https://event.bymyway.com/campaign/admin','https://event.bymyway.com/qr/checkin-print.html','https://event.bymyway.com/wheel','https://event.bymyway.com/qr/wheel-print.html','https://event.bymyway.com/slides','https://event.bymyway.com/materials/admin','https://peipei-event.bymyway.com/admin/login?next=/admin'])),
+    H('全部課程活動','work','大樹入口「課程・活動」分類的全部網頁。',()=>cat('course'))]),
+  H('協會星系','life','您目前經手的協會，每一個都是一顆星球，點進去是它的官網與相關頁面。',()=>[
+    assoc('台灣形象設計發展協會',/形象設計|tidda/i,'官網、理監事名冊、協會活動。'),
+    assoc('中華新媒體影音發展協會',/新媒體|nmda/i,'NMDA 官網、會員資料、啟動大會、線上分享會、顧問團。'),
+    assoc('中華網紅協會',/網紅協會|cica|ema1017|鄭儷絲/i,'CICA 官網、零基礎學 AI 課、創會理事長。'),
+    assoc('全球健康發展協會',/全球健康|global-health/i,'協會官網。'),
+    assoc('中華身心平衡推廣協會',/身心平衡|mbba/i,'協會官網。'),
+    assoc('南應大校友會',/南應|\/tut[-/]|tut-/i,'召集令、贊助與榮譽會員、理監事、會員大會、校友之歌。'),
+    ...pick(['https://event.bymyway.com/associations/','https://coach1973.github.io/association-site-playbook/'])]),
+  H('結繩領導學','rpl','主站、傘繩 DIY、線上課程、結繩戰報。',()=>uniq([
+    L('結繩領導學主站','兩日工作坊、企業講座、顧問、專書介紹。',{u:'https://event.bymyway.com/curated/rpl-leadership/'}),
+    L('傘繩 DIY','半天手作；2027 年 3/17 蘭都、4/14 沐藝家。',{u:'https://event.bymyway.com/curated/rpl-diy/'}),
+    L('傘繩線上課程','購課登記 → 後台開通 → 學員登入。',{u:'https://event.bymyway.com/curated/rpl-class/'}),
+    L('結繩戰報','開課倒數、目標達成率、邀請人統計（要登入）。',{u:'https://rpl-workshop.bymyway.com/admin'}),
+    ...q(/結繩|傘繩|rpl-/i)])),
+  H('AI 團隊','ai','照住的平台分：Mac 與雲端、Telegram 分身、LINE 分身，加上對話主控台、體檢報告、特助養成。',[
+    H('Mac 與雲端','ai','Mac 軍師、Muse、赫米斯、小龍蝦主分身。',[bot('Mac 軍師（Claude）','Mac 上的 Claude，負責策略判斷、修系統、上架網頁。'),bot('Muse（Meta）','雲端寫手，Mac 與聯想兩個帳號記憶不通，靠信箱交接。'),bot('赫米斯（MiniMax）','另一套 AI 閘道，跟分身共用 MiniMax 金鑰。'),bot('小龍蝦（MiniMax）','主分身，Telegram 與 LINE 都接，跑 MiniMax。')]),
+    H('Telegram 分身','ai','孔大哥、巴哈、怡靜、楊尚儒、杉榕。',[bot('孔大哥（電報）','孔大哥專屬。'),bot('巴哈（電報）','佩佩老師專屬，做海報、簡報。'),bot('怡靜（電報）','怡靜 AI 群。'),bot('楊尚儒（電報）','楊尚儒老師的分身。'),bot('杉榕（電報）','大A師兄，BNI 夥伴；11/29 從 VPS 搬到 Mac。')]),
+    H('LINE 分身','ai','大臺南南區小幫手、榮樹下、教練都在想什麼。',[bot('台南分身（LINE）','LINE 官方帳號「大臺南南區小幫手」。'),bot('榮樹下分身（LINE）','榮樹下 LINE 群。'),bot('教練都在想什麼（LINE）','好友來問教練的想法。')]),
+    H('對話主控台','ai','看各分身在聊什麼。',()=>ser('jarvis','對話主控台')),
+    H('體檢與檢討報告','ai','賈維斯體檢、自我檢測、系統盤查。',()=>ser('jarvis','體檢與檢討報告')),
+    H('設備與分工','ai','空間清理、雲端與本機分工、外接 Claude 評估。',()=>ser('jarvis','設備與分工檢討')),
+    H('特助養成','ai','特助 21 心法、實踐故事、試金石。',()=>ser('jarvis','特助養成'))]),
+  H('聯動工作流','flow','把一件件 SOP 串成流水線，每一步標出：🟢 已自動、🟡 要您按一下、⚪ 還沒接。灰色虛線的就是下一步要接起來的地方。',flows),
+  H('大樹入口・全部作品','go',`您的生活足跡與所有 AI 作品：${st.all} 件、${st.cats} 類，照大樹入口的分類排好。`,()=>[
+    L('大樹入口','所有作品的總入口，可以搜尋、分類瀏覽。',{u:'https://event.bymyway.com/curated/go/'}),
+    L('iSmart 開店平台','30 天試行中，等您登入與訂售價。',{u:'https://www.bymyway.com.tw/',st:'wn',warn:'等您登入與訂售價。'}),
+    H('最新加入','go','最近新上架的作品。',()=>G?uniq(G.newest.map(i=>it2n(G.items[i]))):[]),
+    ...(G?G.cats.filter(c=>c.i.length&&c.id!=='todo').map(c=>H(c.name,'go',`大樹入口「${c.name}」分類，共 ${c.i.length} 件。`,()=>cat(c.id))):[])])]);}
+
+/* 把樹展開、編號、記下每個網址住在哪幾個地方（關聯用） */
+let ROOT,ALL=[],BYID={},WHERE={};
+function finalize(n,parent,i){n.parent=parent;n.id=parent?parent.id+'.'+i:'r';n.g=n.g||(parent&&parent.g)||'go';
+  if(typeof n.kids==='function'){try{n.kids=n.kids();}catch(e){n.kids=[];}}
+  if(Array.isArray(n.kids)){n.kids=n.kids.filter(Boolean).map(k=>({...k}));
+    const cnt={};n.kids.forEach(k=>cnt[k.name]=(cnt[k.name]||0)+1);   // 同一層撞名（例：兩個「邀約是一種超能力」）→ 多帶一段標題分得出來
+    n.kids.forEach(k=>{if(cnt[k.name]>1&&k.full){const seg=k.full.split(/\s*[｜|]\s*/).slice(0,2).join('｜');k.name=seg.length>24?seg.slice(0,23)+'…':seg;}});
+    n.kids.forEach((k,j)=>finalize(k,n,j));}
+  if(!n.kids||!n.kids.length){if(Array.isArray(n.kids)&&!n.u)n.empty=1;delete n.kids;}
+  ALL.push(n);BYID[n.id]=n;if(n.u)(WHERE[n.u]=WHERE[n.u]||[]).push(n);}
+const isHub=n=>!!n.kids;
+const pathOf=n=>{const a=[];for(let x=n;x;x=x.parent)a.unshift(x);return a;};
+const pathText=n=>pathOf(n).slice(1,-1).map(x=>x.name).join(' › ')||'大樹教練';
+function warnCount(n){if(!n.kids)return n.st==='wn'?1:0;return n.kids.reduce((s,k)=>s+warnCount(k),0);}
+function leafCount(n){if(!n.kids)return 1;return n.kids.reduce((s,k)=>s+leafCount(k),0);}
+
+/* 關聯：同一個人名、同一個主題字眼，就是有關係 */
+const TOPICS=['BNI','真誠','真鑽','真鑫','真貴','南應','校友','新媒體','NMDA','網紅','形象設計','全球健康','身心平衡','結繩','傘繩','超能力','邀約','真 AI','顧問師','天團','百人導師','榮樹下','婦女再就業','TAVA','MUSE','賈維斯','小龍蝦','信任','佩佩','金門','理監事','大樹小講','愛心','團隊計畫','軍火庫','入會','來賓','培訓'];
+function keys(n){if(n._keys)return n._keys;const t=(n.full||n.name)+' '+(n.desc||'');const k=new Set();
+  const m=(n.full||n.name).match(/^([一-鿿]{2,4})(?=[\s｜|・—]|老師|顧問)/);if(m&&!/^(大樹|全世界|結繩|邀約|協會|中華|台灣|大台南|南應)/.test(m[1]))k.add('人:'+m[1]);
+  TOPICS.forEach(w=>{if(t.toUpperCase().includes(w.toUpperCase()))k.add(w);});return n._keys=k;}
+function related(n){if(!n.u&&!n.kids)return[];const mk=keys(n);if(!mk.size)return[];const seen=new Set([n.u]),out=[];
+  for(const x of ALL){if(x.kids||!x.u||seen.has(x.u))continue;let s=0;for(const k of keys(x))if(mk.has(k))s+=k.startsWith('人:')?3:1;
+    if(s){seen.add(x.u);out.push([s,x]);}}
+  return out.sort((a,b)=>b[0]-a[0]).slice(0,6).map(a=>a[1]);}
+
+/* ========== 畫面 ========== */
+const cv=$('stars'),cx2=cv.getContext('2d');let W,VH,DPR,stars=[],mx=0,my=0,pmx=0,pmy=0;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;VH=innerHeight;cv.width=W*DPR;cv.height=VH*DPR;cx2.setTransform(DPR,0,0,DPR,0,0);
+  $('fx').setAttribute('viewBox',`0 0 ${W} ${VH}`);stars=Array.from({length:Math.round(W*VH/900)},()=>({x:Math.random()*W,y:Math.random()*VH,z:Math.random(),tw:Math.random()*6}));}
 addEventListener('resize',resize);resize();
-addEventListener('pointermove',e=>{mx=(e.clientX/W-.5);my=(e.clientY/H-.5);});
-function drawStars(t){pmx+=(mx-pmx)*.04;pmy+=(my-pmy)*.04;cx2.clearRect(0,0,W,H);
-  for(const s of stars){const k=6+s.z*30;let x=(s.x-pmx*k+W)%W,y=(s.y-pmy*k+H)%H;
+addEventListener('pointermove',e=>{mx=(e.clientX/W-.5);my=(e.clientY/VH-.5);});
+function drawStars(t){pmx+=(mx-pmx)*.04;pmy+=(my-pmy)*.04;cx2.clearRect(0,0,W,VH);
+  for(const s of stars){const k=6+s.z*30;let x=(s.x-pmx*k+W)%W,y=(s.y-pmy*k+VH)%VH;
     const a=.25+.6*s.z*(reduce?1:(.6+.4*Math.sin(t/900+s.tw)));cx2.fillStyle=`rgba(200,225,255,${a})`;cx2.fillRect(x,y,s.z>.85?2:1.2,s.z>.85?2:1.2);}}
 
-/* 建立星球與成員 */
-const sky=$('sky'),EL={};
-function mkPlanet(id){const [g,img,hue,spd]=PL[id],color=C[g],n=byId[id];const b=document.createElement('button');b.type='button';b.className='pl';b.style.color=color;b.style.setProperty('--hue',hue+'deg');b.style.setProperty('--spd',spd+'s');
-  b.innerHTML=`<img src="img/${img}.webp" alt="" width="640" height="640"><span class="nm" style="color:${color}">${n.name}</span>`;
-  b.setAttribute('aria-label',n.name);b.addEventListener('click',()=>{userAct();onPlanet(id);});sky.appendChild(b);EL[id]=b;}
-Object.keys(PL).forEach(mkPlanet);
-N.filter(n=>!n.id.startsWith('h_')&&n.id!=='coach').forEach(n=>{const b=document.createElement('button');b.type='button';b.className='moon'+(n.st==='wn'?' wn':'');
-  b.style.color=n.st==='wn'?C.warn:C[n.g];b.innerHTML=`<i></i><span>${n.name}</span>`;b.setAttribute('aria-label',n.name);b.style.opacity=0;b.tabIndex=-1;
-  b.addEventListener('click',()=>{userAct();select(n.id);openLink(n.id);});sky.appendChild(b);EL[n.id]=b;});
-// 飛進去之後，點空白處也回全景
-sky.addEventListener('click',e=>{if(e.target===sky&&mode==='focus'){userAct();exitFocus();}});
+const sky=$('sky');let PAGE=18;
+let cur=null,page=0,sel=null,view=[],centerEl=null,p=1,pTarget=1,rot=0,last=0,hover=false,pendingNav=null,hitId=null;
+function layout(){const wide=W>900;const r=s=>document.querySelector(s).getBoundingClientRect();
+  const hb=wide?r('header').bottom+8:Math.max(r('header').bottom,r('#ctl').bottom)+6;
+  const bottom=wide?Math.min(VH-96,r('#ctl').top-10):r('#card').top-34;
+  const aw=wide?W-470:W,ah=Math.max(200,bottom-hb),cx=aw/2,cy=hb+ah/2;
+  const RX=wide?Math.min(aw/2-110,ah*1.05):aw/2-62,RY=wide?Math.min(RX*.36,ah*.30):Math.min(RX*.85,ah*.40);const S=Math.min(aw,ah*1.6);
+  return {cx,cy,S,RX,RY,wide,ah};}
+function mkNode(n,role){const b=document.createElement('button');b.type='button';const color=n.step?C[n.st]:(n.st==='wn'?C.warn:C[n.g]);
+  if(isHub(n)||role==='center'){const [img,hue]=IMG[n.g]||IMG.go;b.className='pl'+(role==='center'?' center':'');b.style.color=C[n.g];
+    const j=n.parent?n.parent.kids.indexOf(n):0;b.style.setProperty('--hue',(hue+(role==='center'?0:((j%5)-2)*14))+'deg');b.style.setProperty('--spd',(40+(j%4)*12)+'s');
+    const w=warnCount(n),cnt=isHub(n)?(n.kids.length):'';
+    b.innerHTML=`<img src="img/${img}.webp" alt="" width="640" height="640"><span class="nm" style="color:${C[n.g]}">${esc(n.name)}</span>`+(role!=='center'&&cnt?`<span class="cnt${w?' wn':''}">${cnt}</span>`:'');}
+  else{b.className='moon'+(n.st==='wn'?' wn':'')+(n.st==='todo'?' todo':'');b.style.color=color;
+    b.innerHTML=`<i></i>${n.no?`<span class="no">${n.step?'第 '+n.no+' 步':n.no}</span>`:''}<span>${esc(n.name)}</span>`;}
+  b.setAttribute('aria-label',(n.full||n.name)+(isHub(n)?`，裡面有 ${n.kids.length} 項`:''));
+  b.addEventListener('click',e=>{e.stopPropagation();userAct();onClick(n,role);});
+  b.addEventListener('pointerenter',()=>hover=true);b.addEventListener('pointerleave',()=>hover=false);
+  sky.appendChild(b);return b;}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* 狀態 */
-let mode='galaxy',focusG=null,sel='coach',fp=0,rot=0,last=0;
-let touring=false,tourT=0,tourI=0;const TOUR=['coach',...HUBS],TOUR_MS=4000;
+function kidsPage(){const k=cur.kids||[];return k.slice(page*PAGE,page*PAGE+PAGE);}
+function build(){PAGE=(W>900?W-470:W)<820?12:18;sky.textContent='';view=[];centerEl=mkNode(cur,'center');
+  kidsPage().forEach((n,j)=>view.push({n,el:mkNode(n,'kid'),j}));
+  const pages=Math.ceil((cur.kids||[]).length/PAGE);$('pager').hidden=pages<=1;$('pgN').textContent=`${page+1} / ${pages}`;$('pgPrev').disabled=page===0;$('pgNext').disabled=page>=pages-1;
+  $('up').hidden=!cur.parent;$('legend').hidden=!(cur.flow||(cur.kids||[]).some(k=>k.flow));
+  crumbs();if(!reduce)rot=cur.flow?0:rot;}
+function crumbs(){const box=$('crumb');box.textContent='';pathOf(cur).forEach((n,i,a)=>{if(i){const s=document.createElement('i');s.textContent='›';box.append(s);}
+  const b=document.createElement('button');b.type='button';b.textContent=n.name;b.style.color=C[n.g];b.addEventListener('click',()=>{userAct();go(n);});box.append(b);});}
 
-function layout(){const wide=W>760;const availW=wide?W-460:W;const cx=wide?availW/2+10:W/2;const cy=wide?H*.5:H*.45;
-  const S=Math.min(availW,H*(wide?1:.62));return {cx,cy,S,RX:Math.min(availW*.4,S*.66),RY:S*.29};}
+function go(n,opt={}){if(!n)return;if(!isHub(n)){reveal(n);return;}if(n===cur&&!opt.page&&opt.page!==0){if(opt.sel)select(opt.sel);return;}
+  const doIt=()=>{cur=n;page=opt.page||0;build();p=0;pTarget=1;select(opt.sel||cur);hitId=opt.hit||null;
+    if(opt.hit){const v=view.find(v=>v.n.id===opt.hit);if(v){v.el.classList.add('hit');setTimeout(()=>v.el.classList.remove('hit'),3500);}}
+    try{history.replaceState(null,'','#'+cur.id+(page?'~'+page:''));}catch(_){}};
+  if(reduce||!view.length){doIt();return;}pTarget=0;pendingNav=doIt;}
+function onClick(n,role){if(role==='center'){if(cur.parent)go(cur.parent,{sel:cur,hit:cur.id});else select(cur);return;}
+  if(isHub(n)){go(n);return;}select(n);if(n.u)window.open(n.u,'_blank','noopener');}
 
 function frame(t){const dt=Math.min(64,t-(last||t));last=t;drawStars(t);
-  if(!reduce&&mode==='galaxy')rot+=dt*0.00008;
-  fp+=((mode==='focus'?1:0)-fp)*Math.min(1,dt/220);
-  const L=layout(),{cx,cy,S,RX,RY}=L;
-  // 軌道
-  $('orbits').innerHTML=`<ellipse cx="${cx}" cy="${cy}" rx="${RX}" ry="${RY}" opacity="${1-fp}"/>`+(fp>.05?`<ellipse cx="${cx}" cy="${cy}" rx="${S*(W>760?.34*1.25:.32*1.05)}" ry="${S*(W>760?.34*.8:.32)}" opacity="${fp*.8}"/>`:'');
-  // 中心
-  const cs=S*.30*(1-fp*.55),cox=cx-fp*RX*.95,coy=cy-fp*RY*1.6;
-  place(EL.coach,cox,coy,cs,2,1-fp*.9);EL.coach.style.pointerEvents=fp>.5?'none':'auto';
-  HUBS.forEach((id,i)=>{const a=rot+i*2*Math.PI/HUBS.length+Math.PI/2;let x=cx+RX*Math.cos(a),y=cy+RY*Math.sin(a);const d=(Math.sin(a)+1)/2;let sz=S*.16*(.72+.4*d),op=1,z=y>cy?3:1;
-    if(focusG===GOF[id]){x+=(cx-x)*fp;y+=(cy-y)*fp;sz+=(S*.30-sz)*fp;z=3;} else {op=1-fp*.92;}
-    EL[id].style.pointerEvents=(focusG&&focusG!==GOF[id]&&fp>.5)?'none':'auto';
-    place(EL[id],x,y,sz,z,op);});
-  // 成員
-  const g=focusG;N.forEach(n=>{const e=EL[n.id];if(!e||!e.classList.contains('moon'))return;
-    if(g&&n.g===g){const list=members(g),j=list.indexOf(n),ang=j*2*Math.PI/list.length-Math.PI/2+(reduce?0:rot*.4);const r=S*(W>760?.34:.32);
-      e.style.left=(cx+r*Math.cos(ang)*(W>760?1.25:1.05))+'px';e.style.top=(cy+r*Math.sin(ang)*(W>760?.8:1))+'px';e.style.opacity=fp;e.style.pointerEvents=fp>.5?'auto':'none';e.tabIndex=fp>.5?0:-1;}
-    else{e.style.opacity=0;e.style.pointerEvents='none';e.tabIndex=-1;}});
-  // ⑱ 自動導覽
-  if(touring){tourT+=dt;$('bar').style.width=Math.min(100,tourT/TOUR_MS*100)+'%';if(tourT>=TOUR_MS){tourT=0;tourI=(tourI+1)%TOUR.length;select(TOUR[tourI]);}}
+  if(!reduce&&!hover&&!cur.flow)rot+=dt*0.00006;
+  const sp=Math.min(1,dt/(pTarget<p?110:200));p+=(pTarget-p)*sp;if(Math.abs(pTarget-p)<.01)p=pTarget;
+  if(pendingNav&&p<=.06){const f=pendingNav;pendingNav=null;f();}
+  const {cx,cy,S,RX,RY,wide,ah}=layout();const e=1-Math.pow(1-p,3);
+  const n=view.length,two=n>10,inner=two?Math.min(8,Math.ceil(n*.42)):n;
+  const rings=[];if(n){rings.push([RX*(two?.6:1),RY*(two?.6:1)]);if(two)rings.push([RX,RY]);}
+  $('orbits').innerHTML=rings.map(([a,b])=>`<ellipse cx="${cx}" cy="${cy}" rx="${a*e}" ry="${b*e}" opacity="${e}"/>`).join('');
+  const cs=Math.min(S*(n?.25:.34),ah*(n?.34:.6))*(.85+.15*e);place(centerEl,cx,cy,cs,4,1);
+  const pts=[];
+  view.forEach((v,j)=>{const ring=two&&j>=inner?1:0,cnt=ring?n-inner:inner,k=ring?j-inner:j;const [a,b]=rings[ring];
+    const ang=(cur.flow?Math.PI:Math.PI/2)+(ring?-1:1)*rot+(cur.flow?1:1)*k*2*Math.PI/cnt+(ring?Math.PI/cnt:0);
+    const x=cx+(a*Math.cos(ang))*e,y=cy+(b*Math.sin(ang))*e,d=(Math.sin(ang)+1)/2;const hub=isHub(v.n);
+    const sc=.72+.45*d,z=d>.45?5:2;v.d=d;pts.push([x,y]);
+    if(hub){const s=Math.min(S*(two?.085:.13),ah*(two?.16:.2))*sc;place(v.el,x,y,s,z,(.5+.5*d)*e);}
+    else{v.el.style.setProperty('--d',Math.round((wide?26:20)*sc)+'px');v.el.style.transform=`translate(${x}px,${y-((wide?26:20)*sc)/2-6}px) translateX(-50%) scale(${.85+.2*d})`;v.el.style.zIndex=z;v.el.style.opacity=(.55+.45*d)*e;}
+    v.el.classList.toggle('front',d>.5);const small=(wide?W-470:W)<820;v.el.classList.toggle('dense',two||(small&&n>6&&!cur.flow));v.el.classList.toggle('narrow',small);v.el.style.pointerEvents=e>.6?'auto':'none';v.el.tabIndex=e>.6?0:-1;});
+  // 工作流：一步一步用箭頭連起來
+  $('flow').innerHTML=cur.flow&&e>.9?pts.slice(1).map((q2,i)=>{const [x1,y1]=pts[i],[x2,y2]=q2,dx=x2-x1,dy=y2-y1,L2=Math.hypot(dx,dy)||1,r=34;
+    return `<line x1="${x1+dx/L2*r}" y1="${y1+dy/L2*r}" x2="${x2-dx/L2*r}" y2="${y2-dy/L2*r}" marker-end="url(#arw)" stroke="${C[view[i+1].n.st]}" style="stroke-dashoffset:${reduce?0:-(t/40%13)}"/>`;}).join(''):'';
   laser();requestAnimationFrame(frame);}
-function place(e,x,y,s,z,op){e.style.width=s+'px';e.style.height=s+'px';e.style.transform=`translate(${x-s/2}px,${y-s/2}px)`;e.style.zIndex=z;e.style.opacity=op;}
+function place(el,x,y,s,z,op){el.style.width=s+'px';el.style.height=s+'px';el.style.transform=`translate(${x-s/2}px,${y-s/2}px)`;el.style.zIndex=z;el.style.opacity=op;}
 
-/* ④ 光線連到說明卡 */
-function laser(){const e=EL[sel],card=$('card');const r=e.getBoundingClientRect(),c=card.getBoundingClientRect();
-  const isMoon=e.classList.contains('moon');const ax=r.left+r.width/2,ay=isMoon?r.top+16:r.top+r.height/2;
-  const wide=W>760;const bx=wide?c.left:c.left+c.width/2,by=wide?c.top+48:c.top;
-  const col=(byId[sel].st==='wn'&&isMoon)?C.warn:(sel==='coach'?C.core:C[byId[sel].g]);
-  const L=$('laser');L.setAttribute('x1',ax);L.setAttribute('y1',ay);L.setAttribute('x2',bx);L.setAttribute('y2',by);L.setAttribute('stroke',col);
-  L.style.strokeDashoffset=reduce?0:-(performance.now()/40%12);
-  [['dotA',ax,ay],['dotB',bx,by]].forEach(([id,x,y])=>{const d=$(id);d.setAttribute('cx',x);d.setAttribute('cy',y);d.setAttribute('fill',col);});}
+function laser(){const L=$('laser'),A=$('dotA'),B=$('dotB');const v=sel===cur?{el:centerEl}:view.find(v=>v.n===sel);
+  if(!v||p<.9||W<=900){[L,A,B].forEach(x=>x.style.opacity=0);return;}[L,A,B].forEach(x=>x.style.opacity=1);
+  const r=v.el.getBoundingClientRect(),c=$('card').getBoundingClientRect();const isMoon=v.el.classList.contains('moon');
+  const ax=r.left+r.width/2,ay=isMoon?r.top+18:r.top+r.height/2,bx=c.left,by=c.top+48;
+  const col=sel.step?C[sel.st]:(sel.st==='wn'?C.warn:C[sel.g]);
+  L.setAttribute('x1',ax);L.setAttribute('y1',ay);L.setAttribute('x2',bx);L.setAttribute('y2',by);L.setAttribute('stroke',col);L.style.strokeDashoffset=reduce?0:-(performance.now()/40%12);
+  [[A,ax,ay],[B,bx,by]].forEach(([d,x,y])=>{d.setAttribute('cx',x);d.setAttribute('cy',y);d.setAttribute('fill',col);});}
 
 /* 說明卡 */
-const hasLink=n=>typeof n.u==='string';
-function openLink(id){const n=byId[id];if(hasLink(n))window.open(n.u,'_blank','noopener');}
-function select(id){sel=id;const n=byId[id];document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));EL[id].classList.add('sel');
-  const col=id==='coach'?C.core:C[n.g];$('cTag').textContent=GNAME[n.g];$('cTag').style.color=col;$('cName').textContent=n.name;$('bar').style.background=col;
-  $('cDesc').textContent=n.desc;
-  if(id.startsWith('h_')){const m=members(n.g),w=m.filter(x=>x.st==='wn');
-    $('cStat').innerHTML=`裡面有 ${m.length} 個成員，`+(w.length?`<span class="st wn">${w.length} 處黃燈</span>`:'<span class="st ok">全部在跑</span>');}
-  else $('cStat').innerHTML=n.st==='wn'?'<span class="st wn">黃燈・要補</span>':'<span class="st ok">在跑</span>';
-  const box=$('cLinks');box.textContent='';const L=Array.isArray(n.u)?n.u:hasLink(n)?[['打開「'+n.name+'」網頁',n.u]]:[];
-  L.forEach(([t,u])=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=t;a.addEventListener('click',userAct);box.append(a);});$('cLinkBox').hidden=!L.length;
-  $('cSay').textContent=n.say;$('enter').hidden=!(id.startsWith('h_')&&mode==='galaxy'&&members(n.g).length);
-  $('fix').hidden=!(n.st==='wn'&&!id.startsWith('h_'));}
-function onPlanet(id){if(id.startsWith('h_')){if(mode==='focus'&&focusG===GOF[id]){exitFocus();return;}
-    if(!members(GOF[id]).length){if(mode==='focus')exitFocus();select(id);openLink(id);return;}enterFocus(GOF[id]);}
-  else{if(mode==='focus')exitFocus();select(id);}}
-function enterFocus(g){mode='focus';focusG=g;$('back').hidden=false;select('h_'+g);}
-function exitFocus(){mode='galaxy';const g=focusG;$('back').hidden=true;select(g?'h_'+g:'coach');setTimeout(()=>{if(mode==='galaxy')focusG=null;},500);}
-$('enter').addEventListener('click',()=>{userAct();onPlanet(sel);});
-$('back').addEventListener('click',()=>{userAct();exitFocus();});
+function select(n){sel=n;document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));
+  const v=n===cur?{el:centerEl}:view.find(v=>v.n===n);if(v)v.el.classList.add('sel');
+  const col=n.step?C[n.st]:C[n.g];$('bar').style.background=col;$('cTag').textContent=pathText(n);$('cName').textContent=n.full||n.name;$('cDesc').textContent=n.desc||'';
+  $('cDesc').style.whiteSpace='pre-line';
+  if(isHub(n)&&n.flow){const c=k=>n.kids.filter(x=>x.st===k).length;$('cStat').innerHTML=`<span class="st ok">🟢 已自動 ${c('auto')}</span> <span class="st wn">🟡 要您按 ${c('semi')}</span> <span class="st gy">⚪ 還沒接 ${c('todo')}</span>`;}
+  else if(isHub(n)){const w=warnCount(n),lc=leafCount(n);$('cStat').innerHTML=`裡面有 ${n.kids.length} 項`+(lc>n.kids.length?`（全部展開共 ${lc} 件）`:'')+'，'+(w?`<span class="st wn">${w} 處黃燈</span>`:'<span class="st ok">全部在跑</span>');}
+  else if(n.step)$('cStat').innerHTML={auto:'<span class="st ok">🟢 已自動</span>',semi:'<span class="st wn">🟡 要您按一下</span>',todo:'<span class="st gy">⚪ 還沒接</span>'}[n.st];
+  else $('cStat').innerHTML=n.st==='wn'?`<span class="st wn">黃燈</span> ${esc(n.warn||'')}`:(n.u?'<span class="st ok">在跑</span>':'<span class="st ok">在線上</span>');
+  const ob=$('cOpen');ob.textContent='';if(n.u){const a=document.createElement('a');a.href=n.u;a.target='_blank';a.rel='noopener';a.textContent='打開「'+short(n.full||n.name)+'」';ob.append(a);}$('cOpenBox').hidden=!n.u;
+  // 它也住在（同一個網址出現在好幾顆星球）
+  const also=n.u?(WHERE[n.u]||[]).filter(x=>x!==n&&x.parent!==n.parent):[];const ab=$('cAlso');ab.textContent='';
+  uniqBy(also,x=>x.parent.id).slice(0,4).forEach(x=>ab.append(jump(x,pathText(x))));$('cAlsoBox').hidden=!ab.children.length;
+  const rb=$('cRel');rb.textContent='';related(n).forEach(x=>rb.append(jump(x,pathText(x))));$('cRelBox').hidden=!rb.children.length;
+  $('cSay').textContent=n.say||(isHub(n)?`「${n.name}現在有什麼要處理？」`:n.step?`「${n.name}這一步幫我接成自動」`:`「${short(n.full||n.name)}這頁幫我看哪裡要更新」`);
+  $('enter').hidden=!(isHub(n)&&n!==cur);$('fix').hidden=!(n.st==='wn'||n.st==='todo'||(isHub(n)&&warnCount(n)));}
+const uniqBy=(a,f)=>{const s=new Set();return a.filter(x=>{const k=f(x);return s.has(k)?false:(s.add(k),true);});};
+function jump(x,where){const b=document.createElement('button');b.type='button';b.innerHTML=`${esc(short(x.full||x.name))}<small>${esc(where)}</small>`;b.addEventListener('click',()=>{userAct();reveal(x);});return b;}
+function reveal(x){const par=x.parent||ROOT;const pg=Math.floor(Math.max(0,(par.kids||[]).indexOf(x))/PAGE);go(par,{sel:x,hit:x.id,page:pg});if(par===cur&&pg===page){select(x);const v=view.find(v=>v.n===x);if(v){v.el.classList.add('hit');setTimeout(()=>v.el.classList.remove('hit'),3500);}}}
+$('enter').addEventListener('click',()=>{userAct();if(isHub(sel))go(sel);});
+$('up').addEventListener('click',()=>{userAct();if(cur.parent)go(cur.parent,{sel:cur,hit:cur.id});});
+$('pgPrev').addEventListener('click',()=>{userAct();go(cur,{page:Math.max(0,page-1)});});
+$('pgNext').addEventListener('click',()=>{userAct();go(cur,{page:page+1});});
+sky.addEventListener('click',e=>{if(e.target===sky&&cur.parent){userAct();go(cur.parent,{sel:cur,hit:cur.id});}});
 
-/* ⑤ 鍵盤一站一站看 */
+/* 搜尋：跟大樹入口一樣，打幾個字就找到 */
+let hits=[],hi=-1;
+function search(s){s=s.trim().toLowerCase();const box=$('res');if(!s){box.hidden=true;return;}
+  const terms=s.split(/\s+/);const seen=new Set();hits=[];
+  for(const n of ALL){if(n===ROOT)continue;const t=((n.full||n.name)+' '+(n.desc||'')+' '+(n.u||'')+' '+pathText(n)).toLowerCase();
+    if(terms.every(w=>t.includes(w))){const k=n.u||n.id;if(seen.has(k))continue;seen.add(k);
+      const nm=(n.full||n.name).toLowerCase();hits.push([(nm.includes(terms[0])?0:1)+(isHub(n)?-.5:0),n]);}}
+  hits=hits.sort((a,b)=>a[0]-b[0]).slice(0,40).map(a=>a[1]);hi=-1;box.textContent='';
+  if(!hits.length){const d=document.createElement('div');d.className='none';d.textContent='找不到，換個字試試';box.append(d);}
+  hits.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`${isHub(n)?'🪐 ':''}${esc(short(n.full||n.name))}<small>${esc(pathText(n))}</small>`;
+    b.addEventListener('click',()=>pickHit(i));box.append(b);});box.hidden=false;}
+function pickHit(i){const n=hits[i];if(!n)return;$('res').hidden=true;$('q').blur();userAct();if(isHub(n))go(n);else reveal(n);}
+$('q').addEventListener('input',e=>search(e.target.value));
+$('q').addEventListener('focus',e=>{if(e.target.value)search(e.target.value);});
+$('q').addEventListener('keydown',e=>{const bs=[...$('res').querySelectorAll('button')];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=(hi+(e.key==='ArrowDown'?1:-1)+bs.length)%Math.max(1,bs.length);bs.forEach((b,i)=>b.classList.toggle('on',i===hi));bs[hi]?.scrollIntoView({block:'nearest'});}
+  else if(e.key==='Enter'){e.preventDefault();pickHit(hi<0?0:hi);}else if(e.key==='Escape'){$('res').hidden=true;e.target.blur();}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#find'))$('res').hidden=true;});
+
+/* 鍵盤 */
 addEventListener('keydown',e=>{if(!$('guide').hidden)return;if(e.target.closest&&e.target.closest('#chat,input,textarea'))return;
-  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){userAct();const list=mode==='focus'?['h_'+focusG,...members(focusG).map(x=>x.id)]:TOUR;let i=list.indexOf(sel);i=(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length;select(list[i]);e.preventDefault();}
-  else if(e.key==='Enter'&&!e.target.closest('button,a')){userAct();if(sel.startsWith('h_'))onPlanet(sel);else openLink(sel);e.preventDefault();}
-  else if(e.key==='Escape'&&mode==='focus'){userAct();exitFocus();}});
-
-/* 自動導覽開關 */
-function startTour(){touring=true;tourT=0;tourI=Math.max(0,TOUR.indexOf(sel));if(mode==='focus')exitFocus();$('tour').textContent='⏸ 停止';}
-function stopTour(){touring=false;$('bar').style.width='0';$('tour').textContent='▶ 導覽';}
-function userAct(){if(touring)stopTour();}
-$('tour').addEventListener('click',()=>touring?stopTour():startTour());
-$('stars').addEventListener('pointerdown',userAct);
+  if(e.key==='/'){e.preventDefault();$('q').focus();return;}
+  const list=[cur,...view.map(v=>v.n)];
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){userAct();let i=list.indexOf(sel);i=(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length;select(list[i]);e.preventDefault();}
+  else if(e.key==='Enter'&&!e.target.closest('button,a')){userAct();if(sel===cur){if(cur.parent)go(cur.parent,{sel:cur});}else if(isHub(sel))go(sel);else if(sel.u)window.open(sel.u,'_blank','noopener');e.preventDefault();}
+  else if((e.key==='Escape'||e.key==='Backspace')&&cur.parent){userAct();go(cur.parent,{sel:cur,hit:cur.id});e.preventDefault();}});
+function userAct(){}
 
 /* 賈維斯總櫃檯：登入一次 → 直接說話；叫它做事會交給 Mac 軍師，做完結果回到這裡 */
 const J={authed:false,last:0,running:0,waiting:false,seen:new Set(),tasks:{}};
-function ctxNow(){return N.filter(n=>!n.id.startsWith('h_')&&n.id!=='coach').map(n=>({name:n.name,group:GNAME[n.g],st:n.st,desc:n.desc}));}
+function ctxNow(){if(!ROOT)return[];const out=[];
+  ROOT.kids.forEach(h=>out.push({name:h.name,group:'星球',st:warnCount(h)?'wn':'ok',desc:h.desc}));
+  ALL.filter(n=>!n.kids&&(n.st==='wn'||n.st==='todo')).forEach(n=>out.push({name:n.name,group:pathText(n),st:'wn',desc:n.warn||n.desc}));
+  if(cur&&cur!==ROOT)out.push({name:'教練現在看的星球：'+cur.name,group:pathText(cur),st:'ok',desc:(cur.kids||[]).map(k=>k.name).join('、').slice(0,200)});
+  return out.slice(0,40);}
 async function api(path,opt={}){const r=await fetch('/api/jarvis/'+path,{credentials:'same-origin',headers:{'content-type':'application/json'},...opt});
   let d={};try{d=await r.json();}catch(_){}if(r.status===401&&d.error==='login'){showLogin();}return {status:r.status,...d};}
 function showLogin(){J.authed=false;$('login').hidden=false;['log','chips','form'].forEach(i=>$(i).hidden=true);}
@@ -429,7 +607,7 @@ async function waitLoop(){J.waiting=true;
 async function loadHistory(){const d=await api('history');if(!d.ok)return;showChat();
   if(!(d.messages||[]).length&&!$('log').children.length){const e=document.createElement('p');e.className='empty';e.textContent='教練好，我是賈維斯。直接說：問狀況我馬上回；叫我去做事，我交給 Mac 上的軍師，做完結果會回到這裡，Telegram 也會通知您。';$('log').append(e);}
   absorb(d);}
-async function send(text){text=(text||'').trim();if(!text)return;userAct();openChat();if(!J.authed){$('lu').focus();return;}
+async function send(text){text=(text||'').trim();if(!text)return;openChat();if(!J.authed){$('lu').focus();return;}
   const tmp={id:'tmp'+Date.now(),role:'coach',text,ts:0};addMsg(tmp);const tmpEl=$('log').lastElementChild;const think=document.createElement('div');think.className='msg jarvis';
   think.innerHTML='<span class="who">賈維斯</span><span class="dots3">想一下</span>';$('log').append(think);$('log').scrollTop=$('log').scrollHeight;
   $('send').disabled=true;
@@ -450,9 +628,10 @@ $('inp').addEventListener('input',grow);
 $('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('form').requestSubmit();}});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)send(b.textContent);});
 $('ask').addEventListener('click',()=>send($('cSay').textContent.replace(/^「|」$/g,'')));
-$('fix').addEventListener('click',()=>{const n=byId[sel];send(`請處理「${n.name}」這個黃燈：${n.desc}`);});
+$('fix').addEventListener('click',()=>{const n=sel;if(!n)return;
+  if(isHub(n)){const w=ALL.filter(x=>!x.kids&&(x.st==='wn'||x.st==='todo')&&pathOf(x).includes(n));send(`請處理「${n.name}」裡的黃燈：`+w.map(x=>x.name+'（'+(x.warn||x.desc)+'）').join('；'));}
+  else send(n.step?`請把「${n.parent.name}」的這一步接成自動：${n.name}（${n.desc}）`:`請處理「${n.full||n.name}」這個黃燈：${n.warn||n.desc}`);});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&J.authed)loadHistory();});
-// 🎤 用說的（瀏覽器有支援才出現）
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){const mic=$('mic');mic.hidden=false;let rec=null;
   mic.addEventListener('click',()=>{if(rec){rec.stop();return;}rec=new SR();rec.lang='zh-TW';rec.interimResults=true;const base=$('inp').value;
@@ -460,7 +639,7 @@ if(SR){const mic=$('mic');mic.hidden=false;let rec=null;
     rec.onend=()=>{rec=null;mic.textContent='🎤';};rec.onerror=()=>{};mic.textContent='⏹';rec.start();});}
 api('me').then(d=>d.authed?loadHistory():showLogin()).catch(showLogin);
 
-/* 🛰 Mac 硬碟儀表板 */
+/* 🛰 Mac 硬碟儀表板（開頁讀一次、切回分頁再讀） */
 async function loadDisk(){try{const r=await fetch('/api/jarvis/disk');const d=await r.json();const box=$('dash');box.querySelectorAll('.dr').forEach(x=>x.remove());$('dashMsg').hidden=true;
   (d.disks||[]).forEach(k=>{const row=document.createElement('div');row.className='dr';
     if(k.offline){row.innerHTML=`<span>${k.name}</span><span class="pc" style="color:var(--warn)">沒接上</span><span class="tr"></span>`;}
@@ -470,55 +649,41 @@ async function loadDisk(){try{const r=await fetch('/api/jarvis/disk');const d=aw
   catch(_){$('dashMsg').textContent='讀不到硬碟資料';}}
 loadDisk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadDisk();});
 
-/* 🔄 會自己變的燈號：大樹小講看後台活動池；大樹入口、互動式教材看大樹入口資料（新做的互動頁自動加進清單）。開頁讀一次，不定時輪詢 */
-function paint(id){const n=byId[id],b=EL[id];if(!b)return;b.classList.toggle('wn',n.st==='wn');b.style.color=n.st==='wn'?C.warn:C[n.g];}
-async function loadLive(){
-  try{const d=await(await fetch('/api/jarvis/live')).json();
-    if(d.ok){const t=d.talk,n=byId.w_talk;n.st=t.unrole?'wn':'ok';
-      n.desc=`活動池 ${t.total} 筆，${t.on} 筆在大樹小講上（${t.upcoming} 筆還有場次）；`+(t.unrole?`${t.unrole} 筆還沒判出主講／協辦。`:`全部判好角色（協辦 ${t.assist} 筆只留紀錄）。`);
-      n.say=t.unrole?'「大樹小講還缺哪幾場沒標？」':'「大樹小講下一場是哪天？」';}}catch(_){}
-  try{const s=await(await fetch('/curated/go/data.js',{cache:'no-cache'})).text();const g=JSON.parse(s.slice(s.indexOf('=')+1).trim().replace(/;$/,''));
-    const go=byId.w_go,todo=((g.cats.find(c=>c.id==='todo')||{}).i||[]).length;go.st=todo?'wn':'ok';
-    go.desc=`${g.stats.all} 件作品、${g.stats.cats} 類（${g.built} 自動更新）`+(todo?`；${todo} 件還沒分類。`:'；全部分好類。');
-    const edu=byId.w_edu,have=new Set(edu.u.map(x=>x[1])),RN=/互動式?(教材|網頁|工作坊|頁|闖關|專場)|實戰訓練|活教材/,RD=/互動式?(教材|工作坊|專場|闖關)|活教材/;
-    g.items.forEach(x=>{const u=x.u||'';if(have.has(u)||/admin|archive/.test(x.k||'')||/[?]key=|\/pv\//.test(u)||!u.includes('event.bymyway.com'))return;
-      if(RN.test(x.n||'')||RD.test(x.d||'')){have.add(u);edu.u.push([x.n.split(/\s*[｜|]\s*/)[0].slice(0,30),u]);}});
-    edu.desc=`現場上課用的互動網頁 ${edu.u.length} 個（大樹入口有新的會自動加進來），點下面任一個直接打開。`;}catch(_){}
-  ['w_talk','w_go','w_edu'].forEach(paint);
-  const v=N.filter(n=>n.st==='wn').length,b=$('nWn');b.dataset.n=v;b.textContent=v;setTimeout(()=>b.textContent=v,1400);
-  if(typeof sel!=='undefined'&&sel&&byId[sel])select(sel);}
-loadLive();
-
-/* ③ 數字跳動 */
-$('nAi').dataset.n=members('ai').length;$('nPl').dataset.n=HUBS.length;$('nWn').dataset.n=N.filter(n=>n.st==='wn').length;
-function countUp(){document.querySelectorAll('.stats b').forEach(b=>{const to=+b.dataset.n,t0=performance.now();
-  const f=t=>{const p=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-p,3);b.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(f);};requestAnimationFrame(f);});}
+/* 數字跳動 */
+function countUp(){document.querySelectorAll('.stats b').forEach(b=>{const to=+b.dataset.n||0,t0=performance.now();
+  const f=t=>{const q2=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-q2,3);b.textContent=Math.round(to*e);if(q2<1)requestAnimationFrame(f);};requestAnimationFrame(f);});}
 
 /* 說明書（4 步） */
 const GUIDE=[
- ['先看全景',`中間金色的是您，大樹教練。六顆星球一邊自轉、一邊繞著您轉：${HUBS.map(h=>`<span class="sw" style="background:${C[GOF[h]]}"></span>${byId[h].name}`).join('、')}。左上角是 Mac 硬碟儀表板。`],
- ['點一顆星球',`點下去，星球會飛到中間，周圍亮起裡面的成員。點任何一個成員，它的網頁會直接打開，右邊說明卡也會用一道光線連過去，告訴您它是誰、現在狀況。顧問師天團沒有分成員，點了直接打開網頁。<span class="sw" style="background:${C.warn}"></span>一閃一閃的黃點＝要補的地方。`],
- ['換下一個、回到全景','要回全景：再點一次中間那顆星球，或點旁邊空白處就回來。電腦也可以按 ← → 一個一個看、按 Enter 打開。不想自己點，就按「▶ 導覽」，每 4 秒介紹一顆，碰一下就停。'],
- ['直接跟賈維斯說話','右下角是「賈維斯總櫃檯」（手機按「💬 跟賈維斯說」）。第一次用手機號碼＋密碼登入，之後直接打字或按 🎤 用說的。問狀況它馬上回；叫它去做事（例如「把全部黃燈處理掉」），它會交給 Mac 上的軍師，做完結果回到這裡，Telegram 也會通知您。說明卡上的「💬 直接問賈維斯」「🛠 請賈維斯處理這個黃燈」按一下就送出。']
-];
-let gi=0;function gShow(){$('gS').textContent=`${gi+1} / ${GUIDE.length}`;$('gT').textContent=GUIDE[gi][0];$('gP').innerHTML=GUIDE[gi][1];
+ ['先看全景','中間金色的是您，大樹教練。八顆星球繞著您轉：BNI 星系、人才資料庫、大樹小講、協會星系、結繩領導學、AI 團隊、聯動工作流、大樹入口全部作品。星球右上角的數字＝裡面有幾項，黃色數字＝裡面有黃燈。'],
+ ['點一顆，它就變成中心','點有數字的星球，它會飛到中間，裡面的項目圍著它轉；裡面還有星球就再點進去，像資料夾一層一層打開。小光球是一個網頁，點了直接打開。要回上一層：點中間那顆、點空白處，或按下面的位置列（麵包屑）任何一格。項目超過 18 個時，用「下一圈 ▶」翻。'],
+ ['搜尋與關聯','左上角搜尋框跟大樹入口一樣，打人名、協會、活動都找得到，點結果就飛過去並閃一下。右邊說明卡會列「它也住在」（同一頁出現在別顆星球）和「跟它有關的」（同一個人、同一個主題），點了直接飛過去。'],
+ ['聯動工作流與賈維斯','「聯動工作流」把 SOP 串成流水線：綠＝已自動、黃＝要您按一下、灰色虛線＝還沒接。點任何一步，按「🛠 請賈維斯處理」就交給 Mac 軍師去接。右下角是賈維斯總櫃檯（手機按「💬 跟賈維斯說」），直接打字或按 🎤 用說的。']];
+let gi=0;function gShow(){$('gS').textContent=`${gi+1} / ${GUIDE.length}`;$('gT').textContent=GUIDE[gi][0];$('gP').textContent=GUIDE[gi][1];
   [...$('gD').children].forEach((d,i)=>d.classList.toggle('on',i===gi));$('gPrev').disabled=gi===0;$('gNext').textContent=gi===GUIDE.length-1?'開始玩':'下一步';}
-function openGuide(){userAct();gi=0;gShow();$('guide').hidden=false;$('gNext').focus();}
-function closeGuide(){$('guide').hidden=true;try{localStorage.setItem('orb-guide','1')}catch(_){}}
+function openGuide(){gi=0;gShow();$('guide').hidden=false;$('gNext').focus();}
+function closeGuide(){$('guide').hidden=true;try{localStorage.setItem('orb-guide-v2','1')}catch(_){}}
 $('help').addEventListener('click',openGuide);
 $('gPrev').addEventListener('click',()=>{if(gi>0){gi--;gShow();}});
-$('gNext').addEventListener('click',()=>{if(gi<GUIDE.length-1){gi++;gShow();}else{closeGuide();startTour();}});
-$('gSkip').addEventListener('click',()=>{closeGuide();startTour();});
-$('guide').addEventListener('keydown',e=>{if(e.key==='Escape'){closeGuide();}});
+$('gNext').addEventListener('click',()=>{if(gi<GUIDE.length-1){gi++;gShow();}else closeGuide();});
+$('gSkip').addEventListener('click',closeGuide);
+$('guide').addEventListener('keydown',e=>{if(e.key==='Escape')closeGuide();});
 
-/* ⑬ 取景器開場 */
-select('coach');requestAnimationFrame(frame);
-function afterOpen(){document.body.classList.remove('opening');countUp();let seen=false;try{seen=localStorage.getItem('orb-guide')==='1'}catch(_){}
-  if(seen)startTour();else openGuide();}
+/* 啟動：讀大樹入口資料＋後台即時資料（開頁讀一次，不定時輪詢）→ 長出整棵星系樹 */
+async function boot(){
+  const [g,l]=await Promise.allSettled([
+    fetch('/curated/go/data.js',{cache:'no-cache'}).then(r=>r.text()).then(s=>JSON.parse(s.slice(s.indexOf('=')+1).trim().replace(/;\s*$/,''))),
+    fetch('/api/jarvis/live').then(r=>r.json())]);
+  if(g.status==='fulfilled')G=g.value;if(l.status==='fulfilled'&&l.value)LIVE=l.value;
+  ROOT=buildTree();finalize(ROOT,null,0);
+  $('nPl').dataset.n=ROOT.kids.length;$('nIt').dataset.n=G?G.stats.all:0;$('nWn').dataset.n=warnCount(ROOT);
+  const h=decodeURIComponent(location.hash.slice(1)),[hid,hp]=h.split('~');
+  cur=BYID[hid]&&isHub(BYID[hid])?BYID[hid]:ROOT;page=+hp||0;build();select(cur);p=0;pTarget=1;requestAnimationFrame(frame);}
+function afterOpen(){document.body.classList.remove('opening');countUp();let seen=false;try{seen=localStorage.getItem('orb-guide-v2')==='1'}catch(_){}if(!seen)openGuide();}
 const op=$('open');
-if(reduce){op.remove();afterOpen();}
-else{setTimeout(()=>op.classList.add('focus'),150);setTimeout(()=>{op.classList.add('shot');document.body.classList.remove('opening');},1500);
-  setTimeout(()=>{op.classList.add('done');afterOpen();},2000);setTimeout(()=>op.remove(),2600);}
+boot().then(()=>{if(reduce){op.remove();afterOpen();}
+  else{setTimeout(()=>op.classList.add('focus'),150);setTimeout(()=>{op.classList.add('shot');document.body.classList.remove('opening');},1500);
+    setTimeout(()=>{op.classList.add('done');afterOpen();},2000);setTimeout(()=>op.remove(),2600);}});
 </script>
 </body>
 </html>
