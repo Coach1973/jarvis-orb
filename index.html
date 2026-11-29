@@ -470,6 +470,25 @@ async function loadDisk(){try{const r=await fetch('/api/jarvis/disk');const d=aw
   catch(_){$('dashMsg').textContent='讀不到硬碟資料';}}
 loadDisk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadDisk();});
 
+/* 🔄 會自己變的燈號：大樹小講看後台活動池；大樹入口、互動式教材看大樹入口資料（新做的互動頁自動加進清單）。開頁讀一次，不定時輪詢 */
+function paint(id){const n=byId[id],b=EL[id];if(!b)return;b.classList.toggle('wn',n.st==='wn');b.style.color=n.st==='wn'?C.warn:C[n.g];}
+async function loadLive(){
+  try{const d=await(await fetch('/api/jarvis/live')).json();
+    if(d.ok){const t=d.talk,n=byId.w_talk;n.st=t.unrole?'wn':'ok';
+      n.desc=`活動池 ${t.total} 筆，${t.on} 筆在大樹小講上（${t.upcoming} 筆還有場次）；`+(t.unrole?`${t.unrole} 筆還沒判出主講／協辦。`:`全部判好角色（協辦 ${t.assist} 筆只留紀錄）。`);
+      n.say=t.unrole?'「大樹小講還缺哪幾場沒標？」':'「大樹小講下一場是哪天？」';}}catch(_){}
+  try{const s=await(await fetch('/curated/go/data.js',{cache:'no-cache'})).text();const g=JSON.parse(s.slice(s.indexOf('=')+1).trim().replace(/;$/,''));
+    const go=byId.w_go,todo=((g.cats.find(c=>c.id==='todo')||{}).i||[]).length;go.st=todo?'wn':'ok';
+    go.desc=`${g.stats.all} 件作品、${g.stats.cats} 類（${g.built} 自動更新）`+(todo?`；${todo} 件還沒分類。`:'；全部分好類。');
+    const edu=byId.w_edu,have=new Set(edu.u.map(x=>x[1])),RN=/互動式?(教材|網頁|工作坊|頁|闖關|專場)|實戰訓練|活教材/,RD=/互動式?(教材|工作坊|專場|闖關)|活教材/;
+    g.items.forEach(x=>{const u=x.u||'';if(have.has(u)||/admin|archive/.test(x.k||'')||/[?]key=|\/pv\//.test(u)||!u.includes('event.bymyway.com'))return;
+      if(RN.test(x.n||'')||RD.test(x.d||'')){have.add(u);edu.u.push([x.n.split(/\s*[｜|]\s*/)[0].slice(0,30),u]);}});
+    edu.desc=`現場上課用的互動網頁 ${edu.u.length} 個（大樹入口有新的會自動加進來），點下面任一個直接打開。`;}catch(_){}
+  ['w_talk','w_go','w_edu'].forEach(paint);
+  const v=N.filter(n=>n.st==='wn').length,b=$('nWn');b.dataset.n=v;b.textContent=v;setTimeout(()=>b.textContent=v,1400);
+  if(typeof sel!=='undefined'&&sel&&byId[sel])select(sel);}
+loadLive();
+
 /* ③ 數字跳動 */
 $('nAi').dataset.n=members('ai').length;$('nPl').dataset.n=HUBS.length;$('nWn').dataset.n=N.filter(n=>n.st==='wn').length;
 function countUp(){document.querySelectorAll('.stats b').forEach(b=>{const to=+b.dataset.n,t0=performance.now();
