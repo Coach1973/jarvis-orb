@@ -33,7 +33,7 @@ body.opening #stage{filter:blur(14px) brightness(.6)}
 .pl:hover img,.pl:focus-visible img{filter:hue-rotate(var(--hue,0deg)) brightness(1.3)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .pl .nm{position:absolute;left:50%;top:100%;transform:translate(-50%,2px);white-space:nowrap;font-size:20px;font-weight:700;text-shadow:0 0 8px #000,0 0 3px #000;pointer-events:none}
-.pl .cnt{position:absolute;right:2%;top:2%;min-width:30px;height:30px;padding:0 8px;border-radius:15px;background:#0a1620;border:1px solid currentColor;font-family:var(--mono);font-size:16px;line-height:28px;text-align:center;pointer-events:none}
+.pl .cnt{position:absolute;right:2%;top:2%;min-width:34px;height:34px;padding:0 8px;border-radius:17px;background:#0a1620;border:1px solid currentColor;font-family:var(--mono);font-size:20px;line-height:32px;text-align:center;pointer-events:none}
 .pl .cnt.wn{color:var(--warn)}
 .pl.center .nm{font-size:24px}
 .pl.sel::after{content:"";position:absolute;inset:-8%;border-radius:50%;border:2px solid currentColor;opacity:.7;animation:ring 1.6s ease-out infinite;pointer-events:none}
@@ -45,10 +45,10 @@ body.opening #stage{filter:blur(14px) brightness(.6)}
 .moon{position:absolute;left:0;top:0;border:0;background:none;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transform-origin:center top;transition:opacity .3s}
 .moon i{width:var(--d,26px);height:var(--d,26px);border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0,currentColor 38%,rgba(0,0,0,.85) 100%);box-shadow:0 0 18px 3px color-mix(in srgb,currentColor 55%,transparent)}
 .moon span{font-size:20px;max-width:12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg);text-shadow:0 0 8px #000,0 0 3px #000}
-.moon .no{font-family:var(--mono);font-size:16px;color:var(--dim)}
+.moon .no{font-family:var(--mono);font-size:20px;color:var(--dim)}
 .moon.sel i{outline:3px solid #fff;outline-offset:4px}
 .moon.dense span,.moon.narrow span{max-width:6.5em}
-.pl.narrow .nm,.pl.dense .nm{font-size:17px}
+.pl.narrow .nm,.pl.dense .nm{font-size:20px}
 .pl.dense:not(.front):not(.sel):not(:hover):not(:focus-visible) .nm{display:none}
 .moon.dense:not(.front):not(.sel):not(:hover):not(:focus-visible) span:not(.no){display:none}
 .moon.dense .no{display:none}
@@ -81,7 +81,7 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em;pointer-e
 #res{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:min(60vh,520px);overflow:auto;background:#0b1823;border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:4px;z-index:9}
 #res button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:none;border:0;border-radius:8px;padding:8px 10px;cursor:pointer}
 #res button:hover,#res button:focus-visible,#res button.on{background:#10303b;outline:none}
-#res small{color:var(--dim);font-size:16px}
+#res small{color:var(--dim);font-size:20px}
 #res .none{color:var(--dim);padding:8px 10px}
 
 /* 麵包屑：現在在哪一層 */
@@ -106,7 +106,7 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em;pointer-e
 .links a::after{content:" ↗";color:var(--ai)}
 .links button::before{content:"↪ ";color:var(--core)}
 .links a:hover,.links a:focus-visible,.links button:hover,.links button:focus-visible{border-color:var(--ai);background:#10303b;outline:none}
-.links small{color:var(--dim);font-size:16px;display:block}
+.links small{color:var(--dim);font-size:20px;display:block}
 .say{background:#08131d;border:1px dashed var(--line);border-radius:8px;padding:10px 12px}
 .btn{font-size:20px;background:#10303b;color:var(--ai);border:1px solid #2a6070;border-radius:10px;padding:8px 14px;cursor:pointer}
 .btn:hover{background:#164150}
@@ -118,7 +118,7 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em;pointer-e
 #ctl{position:fixed;z-index:6;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 #ctl .row{display:flex;gap:10px;flex-wrap:wrap}
 #hint{color:var(--dim);font-size:20px;max-width:330px;line-height:1.5}
-#hint kbd{font-family:var(--mono);font-size:18px;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--fg)}
+#hint kbd{font-family:var(--mono);font-size:20px;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--fg)}
 
 /* 取景器開場 */
 #open{position:fixed;inset:0;z-index:20;pointer-events:none}
@@ -186,10 +186,10 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em;pointer-e
   #ctl .btn{padding:6px 10px}
   #hint,#legend{display:none}
   #crumb{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-  #crumb button{font-size:16px;padding:3px 10px}
-  #ctl .btn{font-size:16px;padding:5px 9px}#ctl .row{gap:6px}.lt{display:none}#pager span{font-size:16px}
+  #crumb button{font-size:20px;padding:3px 10px}
+  #ctl .btn{font-size:20px;padding:5px 9px}#ctl .row{gap:6px}.lt{display:none}#pager span{font-size:20px}
   #card{max-height:27vh}
-  .moon span{font-size:16px;max-width:7em}
+  .moon span{font-size:20px;max-width:6em}
   .moon:not(.front):not(.sel) span{display:none}
   #chat{inset:0;width:auto;height:auto;border-radius:0;display:none;padding-top:env(safe-area-inset-top,0px)}
   body.chat-on #chat{display:flex}
