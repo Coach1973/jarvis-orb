@@ -66,6 +66,10 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
 #card dl{margin:0;display:grid;gap:8px}
 #card dt{color:var(--dim);font-size:20px}
 #card dd{margin:0}
+.links{display:flex;flex-direction:column;gap:6px}
+.links a{display:block;text-decoration:none;font-size:20px;color:var(--fg);background:#0b1f28;border:1px solid #2a6070;border-radius:10px;padding:8px 12px}
+.links a::after{content:" ↗";color:var(--ai)}
+.links a:hover,.links a:focus-visible{border-color:var(--ai);background:#10303b;outline:none}
 .say{background:#08131d;border:1px dashed var(--line);border-radius:8px;padding:10px 12px}
 .btn{font-size:20px;background:#10303b;color:var(--ai);border:1px solid #2a6070;border-radius:10px;padding:8px 14px;cursor:pointer}
 .btn:hover{background:#164150}
@@ -180,6 +184,7 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
   <span class="tag" id="cTag">CORE</span>
   <h2 id="cName">大樹教練</h2>
   <dl>
+    <div id="cLinkBox" hidden><dt>直接打開</dt><dd id="cLinks" class="links"></dd></div>
     <div><dt>它是誰</dt><dd id="cDesc"></dd></div>
     <div><dt>現在狀況</dt><dd id="cStat"></dd></div>
     <div><dt>可以這樣問賈維斯</dt><dd class="say" id="cSay"></dd></div>
@@ -220,7 +225,7 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
     <button class="btn" id="back" type="button" hidden>← 回全景</button>
     <button class="btn" id="chatOpen" type="button">💬 跟賈維斯說</button>
   </div>
-  <div id="hint">點星球飛進去・<kbd>←</kbd><kbd>→</kbd> 換下一個・<kbd>Esc</kbd> 回全景</div>
+  <div id="hint">點星球飛進去・再點中間那顆或空白處回全景・<kbd>←</kbd><kbd>→</kbd> 換下一個</div>
 </nav>
 
 <div id="open" aria-hidden="true"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span><span class="rec">● 對焦中</span><div class="flash"></div></div>
@@ -242,18 +247,18 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
 </div>
 
 <script>
-const C={core:'#ffd36b',ai:'#5fd4e6',work:'#7fe0a8',life:'#f2a3c9',sky:'#ffb36b',rpl:'#b99cff',bni:'#ff7a7a',warn:'#f0c062'};
-// 星球：[群組, 圖, 色相偏移, 自轉一圈秒數]（新三顆沿用現有星球圖換色）
-const PL={coach:['core','core',0,90],h_ai:['ai','ai',0,40],h_work:['work','work',0,50],h_life:['life','life',0,45],h_sky:['sky','core',-25,55],h_rpl:['rpl','ai',75,48],h_bni:['bni','life',30,42]};
-// [id, 名稱, 群組, 說明, 狀態(ok/wn), 對 AI 說的一句話]
+const C={core:'#ffd36b',ai:'#5fd4e6',work:'#7fe0a8',life:'#f2a3c9',sky:'#ffb36b',rpl:'#b99cff',bni:'#ff5a5a',warn:'#f0c062'};
+// 星球：[群組, 圖, 色相偏移, 自轉一圈秒數]
+const PL={coach:['core','core',0,90],h_ai:['ai','ai',0,40],h_work:['work','work',0,50],h_life:['life','life',0,45],h_sky:['sky','sky',0,55],h_rpl:['rpl','rpl',0,48],h_bni:['bni','bni',0,42]};
+// [id, 名稱, 群組, 說明, 狀態(ok/wn), 對 AI 說的一句話, 網址（字串＝點了直接開；陣列＝說明卡列出清單）]
 const N=[
  ['coach','大樹教練','core','所有 AI 與系統都圍著您轉。六顆星球：AI 團隊、工作系統、人脈與生活、顧問師天團、結繩領導學、BNI 商務團隊。','ok','「賈維斯，今天哪裡亮黃燈？」'],
  ['h_ai','AI 團隊','ai','Mac 軍師、Muse、赫米斯，加上 9 個小龍蝦分身；名字後面括號是它住在哪個平台。','ok','「AI 團隊全部報一下狀況」'],
- ['h_work','工作系統','work','活動、小講、作品入口、互動教材、開店平台，全部自動連動。','ok','「工作系統有哪裡卡住？」'],
- ['h_life','人脈與生活','life','名片、協會、校友會、榮樹下、愛心消費運動。','ok','「這週有誰該聯絡？」'],
- ['h_sky','顧問師天團','sky','人才軍火庫：照片牆、商務團隊資源、30 分鐘預約。','ok','「把 OO 放上顧問師天團」'],
- ['h_rpl','結繩領導學','rpl','工作坊、傘繩 DIY、線上課程、結繩戰報、百人導師。','ok','「結繩領導學下一場是什麼時候？」'],
- ['h_bni','BNI 商務團隊','bni','真誠、真貴、真鑫、真鑽等 7 組網站與培訓開票。','ok','「真誠分會網站換一張照片」'],
+ ['h_work','工作系統','work','活動報名、大樹小講、大樹入口、互動式教材、iSmart 開店平台。','ok','「工作系統有哪裡卡住？」'],
+ ['h_life','人脈與生活','life','我們的人脈社群：名片、南應大校友會、協會的家、榮樹下、AI 百人導師團隊、愛心消費運動。','ok','「這週有誰該聯絡？」'],
+ ['h_sky','顧問師天團','sky','人才軍火庫：首頁照片牆 64 格，點一下直接打開網頁。','ok','「把 OO 放上顧問師天團」','https://event.bymyway.com/curated/skyteam/'],
+ ['h_rpl','結繩領導學','rpl','主站、傘繩 DIY、線上課程、結繩戰報。','ok','「結繩領導學下一場是什麼時候？」'],
+ ['h_bni','BNI 商務團隊','bni','真誠、真鑽、真鑫、真貴四個分會，加上大台南分會總表、燈號表、培訓開票。','ok','「真誠分會網站換一張照片」'],
  ['junshi','Mac 軍師（Claude）','ai','Mac 上的 Claude，負責策略判斷、修系統、上架網頁。','ok','「軍師，幫我把這頁改一下」'],
  ['muse','Muse（Meta）','ai','雲端寫手，Mac 與聯想兩個帳號記憶不通，靠信箱交接。','ok','「Muse，讀信後回報結論」'],
  ['hermes','赫米斯（MiniMax）','ai','另一套 AI 閘道，跟分身共用 MiniMax 金鑰。','ok','「赫米斯今天用了多少額度？」'],
@@ -263,33 +268,35 @@ const N=[
  ['b_yijing','怡靜（電報）','ai','怡靜 AI 群，住在 Telegram。','ok','「怡靜那邊有待辦嗎？」'],
  ['b_yang','楊尚儒（電報）','ai','楊尚儒老師的分身，住在 Telegram。','ok','「楊尚儒老師的分身狀況如何？」'],
  ['b_shan','杉榕（電報）','ai','大A師兄，BNI 夥伴；11/29 從 VPS 搬到 Mac，住在 Telegram。','ok','「杉榕的簡報再優化一版」'],
- ['b_bni','台南分身（LINE）','ai','BNI 大台南 LINE 群組。','ok','「台南群組有新問題嗎？」'],
+ ['b_bni','台南分身（LINE）','ai','LINE 官方帳號「大臺南南區小幫手」。','ok','「台南群組有新問題嗎？」'],
  ['b_rong','榮樹下分身（LINE）','ai','榮樹下 LINE 群。','ok','「榮樹下這週有誰預約？」'],
- ['b_thoughts','教練碎碎念（LINE）','ai','記錄您的想法與靈感，住在 LINE。','ok','「把我今天的碎碎念整理成三點」'],
- ['w_event','活動報名系統','work','報名、簽到、抽獎；報名即時通知群。','ok','「這場活動現在幾人報名？」'],
- ['w_talk','大樹小講','work','活動池 14 筆，8 筆還沒標主講／協辦。','wn','「大樹小講還缺哪幾場沒標？」'],
- ['w_go','大樹入口','work','501 件作品、12 類；重複 32 筆待整理。','wn','「大樹入口幫我找 OO 那一頁」'],
- ['w_edu','互動式教材','work','超能力、AI 影響力等現場互動頁。','ok','「下一場用哪個互動頁？」'],
- ['w_ismart','iSmart 開店平台','work','30 天試行中，等您登入與訂售價。','wn','「iSmart 試行進度報告」'],
- ['s_wall','人才軍火庫照片牆','sky','首頁照片牆 64 格；蓓霖已上前排。','ok','「照片牆把 OO 往前排」'],
- ['s_tut','商務團隊資源','sky','南應大 /tut/ 專屬商務團隊資源頁。','ok','「商務團隊加一位 OO」'],
- ['s_book','30 分鐘預約','sky','團隊邀請函的預約與 AI 媒合。','ok','「這週有誰預約 30 分鐘？」'],
- ['r_main','結繩領導學主站','rpl','兩日工作坊、企業講座、顧問、專書介紹。','ok','「結繩領導學主站換一張照片」'],
- ['r_diy','傘繩 DIY','rpl','半天手作；2027 年 3/17 蘭都、4/14 沐藝家。','ok','「傘繩 DIY 現在幾人報名？」'],
- ['r_class','傘繩線上課程','rpl','購課登記 → 後台開通 → 學員登入。','ok','「傘繩課程這週有新學員嗎？」'],
- ['r_report','結繩戰報','rpl','開課倒數、目標達成率、邀請人統計。','ok','「結繩戰報給我最新數字」'],
- ['r_mentor','百人導師','rpl','結繩領導學的導師群。','ok','「百人導師現在幾位？」'],
- ['n_zc','真誠分會','bni','真誠分會來賓網站。','ok','「真誠分會網站換一張照片」'],
- ['n_zg','真貴分會','bni','真貴分會來賓網站。','ok','「真貴分會網站更新一下」'],
- ['n_zx','真鑫分會','bni','真鑫分會來賓網站。','ok','「真鑫分會網站更新一下」'],
- ['n_zz','真鑽分會','bni','真鑽分會來賓網站。','ok','「真鑽分會網站更新一下」'],
- ['n_inv','BNI 培訓開票','bni','培訓費、入會續約發票紀錄（ezPay）。','ok','「OO 開過票沒？」'],
- ['l_card','名片媒合','life','照片丟進資料夾，幾秒自動辨識入庫。','ok','「幫我查 OO 的名片」'],
- ['l_tut','南應大校友會','life','理監事名單、校友之歌、邀請卡產生器。','ok','「幫 OO 做一張邀請卡」'],
- ['l_assoc','協會的家','life','各協會頁面集合。','ok','「協會的家新增一個協會」'],
- ['l_rong','榮樹下','life','官網預約、來賓資料表、Podcast。','ok','「下一集來賓資料補齊了嗎？」'],
- ['l_love','百萬人愛心消費運動','life','大A師兄（杉榕）的計畫，目標 2029 年 3 萬家愛心商店。','ok','「愛心消費運動簡報給我最新版」']
-].map(([id,name,g,desc,st,say])=>({id,name,g,desc,st,say}));
+ ['b_thoughts','教練都在想什麼（LINE）','ai','LINE 官方帳號「教練都在想什麼」，好友來問教練的想法。','ok','「教練都在想什麼這週有誰來問？」'],
+ ['w_event','活動報名系統','work','報名、簽到、抽獎後台；報名即時通知群。','ok','「這場活動現在幾人報名？」','https://event.bymyway.com/admin'],
+ ['w_talk','大樹小講','work','活動池 14 筆，8 筆還沒標主講／協辦。','wn','「大樹小講還缺哪幾場沒標？」','https://event.bymyway.com/bigtree/'],
+ ['w_go','大樹入口','work','501 件作品、12 類；重複 32 筆待整理。','wn','「大樹入口幫我找 OO 那一頁」','https://event.bymyway.com/curated/go/'],
+ ['w_edu','互動式教材','work','現場上課用的互動網頁，點下面任一個直接打開。','ok','「下一場用哪個互動頁？」',[
+   ['邀約是一種超能力（實戰訓練）','https://event.bymyway.com/curated/superpower-game/'],['1120 超能力實戰訓練','https://event.bymyway.com/curated/superpower-1120/'],['吸引人才的超能力訓練','https://event.bymyway.com/curated/superpower/'],
+   ['邀約超能力（全方位人才邀約）','https://event.bymyway.com/curated/invite-superpower/'],['時間的秘密','https://event.bymyway.com/curated/time-secret/'],['你的假設對了嗎？（來賓接待）','https://event.bymyway.com/curated/bni-gusest/'],
+   ['BNI 冷卻期標準話術 SOP','https://event.bymyway.com/curated/business-bni/'],['信任資產活教材','https://event.bymyway.com/curated/bni-trust/']]],
+ ['w_ismart','iSmart 開店平台','work','30 天試行中，等您登入與訂售價。','wn','「iSmart 試行進度報告」','https://www.bymyway.com.tw/'],
+ ['r_main','結繩領導學主站','rpl','兩日工作坊、企業講座、顧問、專書介紹。','ok','「結繩領導學主站換一張照片」','https://event.bymyway.com/curated/rpl-leadership/'],
+ ['r_diy','傘繩 DIY','rpl','半天手作；2027 年 3/17 蘭都、4/14 沐藝家。','ok','「傘繩 DIY 現在幾人報名？」','https://event.bymyway.com/curated/rpl-diy/'],
+ ['r_class','傘繩線上課程','rpl','購課登記 → 後台開通 → 學員登入。','ok','「傘繩課程這週有新學員嗎？」','https://event.bymyway.com/curated/rpl-class/'],
+ ['r_report','結繩戰報','rpl','開課倒數、目標達成率、邀請人統計（要登入）。','ok','「結繩戰報給我最新數字」','https://rpl-workshop.bymyway.com/admin'],
+ ['n_zc','真誠分會','bni','真誠分會網站。','ok','「真誠分會網站換一張照片」','https://sincere.bymyway.com/'],
+ ['n_zz','真鑽分會','bni','真鑽分會網站。','ok','「真鑽分會網站更新一下」','https://real-diamonds.bymyway.com/'],
+ ['n_zx','真鑫分會','bni','真鑫分會網站。','ok','「真鑫分會網站更新一下」','https://zhenxin.bymyway.com/'],
+ ['n_zg','真貴籌備會','bni','真貴籌備會網站。','ok','「真貴籌備會網站更新一下」','https://real-wealth.bymyway.com/'],
+ ['n_all','大台南南區分會總表','bni','各分會、戰情儀表板、培訓與來賓總覽。','ok','「大台南各分會這週來賓幾位？」','https://chapters.bymyway.com/'],
+ ['n_light','燈號表','bni','商務引薦燈號表。','ok','「燈號表誰是紅燈？」','https://event.bymyway.com/bni-traffic/'],
+ ['n_inv','BNI 培訓開票','bni','培訓費、入會續約發票紀錄（ezPay）。','ok','「OO 開過票沒？」','https://namecard.bymyway.com/invoice-admin'],
+ ['l_card','名片媒合','life','照片丟進資料夾，幾秒自動辨識入庫；這裡可以搜尋。','ok','「幫我查 OO 的名片」','https://namecard.bymyway.com/'],
+ ['l_tut','南應大校友會','life','理監事名單、校友之歌、邀請卡產生器。','ok','「幫 OO 做一張邀請卡」','https://event.bymyway.com/tut/'],
+ ['l_assoc','協會的家','life','各協會頁面集合。','ok','「協會的家新增一個協會」','https://event.bymyway.com/associations/'],
+ ['l_rong','榮樹下','life','官網預約、來賓資料表、Podcast。','ok','「下一集來賓資料補齊了嗎？」','https://event.bymyway.com/curated/rongtree/'],
+ ['l_mentor','AI 百人導師團隊','life','AI 百人導師計劃：導師名單與申請。','ok','「AI 百人導師現在幾位？」','https://mentor100.bymyway.com/'],
+ ['l_love','百萬人愛心消費運動','life','大A師兄（杉榕）的計畫，目標 2029 年 3 萬家愛心商店。','ok','「愛心消費運動簡報給我最新版」','https://event.bymyway.com/curated/da-a-brother/']
+].map(([id,name,g,desc,st,say,u])=>({id,name,g,desc,st,say,u}));
 const byId=Object.fromEntries(N.map(n=>[n.id,n]));
 const HUBS=Object.keys(PL).filter(k=>k!=='coach'), GOF=Object.fromEntries(HUBS.map(h=>[h,PL[h][0]]));
 const GNAME={core:'CORE・中心',ai:'AI 團隊',work:'工作系統',life:'人脈與生活',sky:'顧問師天團',rpl:'結繩領導學',bni:'BNI 商務團隊'};
@@ -316,7 +323,9 @@ function mkPlanet(id){const [g,img,hue,spd]=PL[id],color=C[g],n=byId[id];const b
 Object.keys(PL).forEach(mkPlanet);
 N.filter(n=>!n.id.startsWith('h_')&&n.id!=='coach').forEach(n=>{const b=document.createElement('button');b.type='button';b.className='moon'+(n.st==='wn'?' wn':'');
   b.style.color=n.st==='wn'?C.warn:C[n.g];b.innerHTML=`<i></i><span>${n.name}</span>`;b.setAttribute('aria-label',n.name);b.style.opacity=0;b.tabIndex=-1;
-  b.addEventListener('click',()=>{userAct();select(n.id);});sky.appendChild(b);EL[n.id]=b;});
+  b.addEventListener('click',()=>{userAct();select(n.id);openLink(n.id);});sky.appendChild(b);EL[n.id]=b;});
+// 飛進去之後，點空白處也回全景
+sky.addEventListener('click',e=>{if(e.target===sky&&mode==='focus'){userAct();exitFocus();}});
 
 /* 狀態 */
 let mode='galaxy',focusG=null,sel='coach',fp=0,rot=0,last=0;
@@ -358,15 +367,21 @@ function laser(){const e=EL[sel],card=$('card');const r=e.getBoundingClientRect(
   [['dotA',ax,ay],['dotB',bx,by]].forEach(([id,x,y])=>{const d=$(id);d.setAttribute('cx',x);d.setAttribute('cy',y);d.setAttribute('fill',col);});}
 
 /* 說明卡 */
+const hasLink=n=>typeof n.u==='string';
+function openLink(id){const n=byId[id];if(hasLink(n))window.open(n.u,'_blank','noopener');}
 function select(id){sel=id;const n=byId[id];document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));EL[id].classList.add('sel');
   const col=id==='coach'?C.core:C[n.g];$('cTag').textContent=GNAME[n.g];$('cTag').style.color=col;$('cName').textContent=n.name;$('bar').style.background=col;
   $('cDesc').textContent=n.desc;
   if(id.startsWith('h_')){const m=members(n.g),w=m.filter(x=>x.st==='wn');
     $('cStat').innerHTML=`裡面有 ${m.length} 個成員，`+(w.length?`<span class="st wn">${w.length} 處黃燈</span>`:'<span class="st ok">全部在跑</span>');}
   else $('cStat').innerHTML=n.st==='wn'?'<span class="st wn">黃燈・要補</span>':'<span class="st ok">在跑</span>';
-  $('cSay').textContent=n.say;$('enter').hidden=!(id.startsWith('h_')&&mode==='galaxy');
+  const box=$('cLinks');box.textContent='';const L=Array.isArray(n.u)?n.u:hasLink(n)?[['打開「'+n.name+'」網頁',n.u]]:[];
+  L.forEach(([t,u])=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=t;a.addEventListener('click',userAct);box.append(a);});$('cLinkBox').hidden=!L.length;
+  $('cSay').textContent=n.say;$('enter').hidden=!(id.startsWith('h_')&&mode==='galaxy'&&members(n.g).length);
   $('fix').hidden=!(n.st==='wn'&&!id.startsWith('h_'));}
-function onPlanet(id){if(id.startsWith('h_')){if(mode==='focus'&&focusG===GOF[id]){select(id);return;}enterFocus(GOF[id]);}else{if(mode==='focus')exitFocus();select(id);}}
+function onPlanet(id){if(id.startsWith('h_')){if(mode==='focus'&&focusG===GOF[id]){exitFocus();return;}
+    if(!members(GOF[id]).length){if(mode==='focus')exitFocus();select(id);openLink(id);return;}enterFocus(GOF[id]);}
+  else{if(mode==='focus')exitFocus();select(id);}}
 function enterFocus(g){mode='focus';focusG=g;$('back').hidden=false;select('h_'+g);}
 function exitFocus(){mode='galaxy';const g=focusG;$('back').hidden=true;select(g?'h_'+g:'coach');setTimeout(()=>{if(mode==='galaxy')focusG=null;},500);}
 $('enter').addEventListener('click',()=>{userAct();onPlanet(sel);});
@@ -375,7 +390,7 @@ $('back').addEventListener('click',()=>{userAct();exitFocus();});
 /* ⑤ 鍵盤一站一站看 */
 addEventListener('keydown',e=>{if(!$('guide').hidden)return;if(e.target.closest&&e.target.closest('#chat,input,textarea'))return;
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){userAct();const list=mode==='focus'?['h_'+focusG,...members(focusG).map(x=>x.id)]:TOUR;let i=list.indexOf(sel);i=(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length;select(list[i]);e.preventDefault();}
-  else if(e.key==='Enter'&&mode==='galaxy'&&sel.startsWith('h_')){userAct();enterFocus(GOF[sel]);e.preventDefault();}
+  else if(e.key==='Enter'&&!e.target.closest('button,a')){userAct();if(sel.startsWith('h_'))onPlanet(sel);else openLink(sel);e.preventDefault();}
   else if(e.key==='Escape'&&mode==='focus'){userAct();exitFocus();}});
 
 /* 自動導覽開關 */
@@ -463,8 +478,8 @@ function countUp(){document.querySelectorAll('.stats b').forEach(b=>{const to=+b
 /* 說明書（4 步） */
 const GUIDE=[
  ['先看全景',`中間金色的是您，大樹教練。六顆星球一邊自轉、一邊繞著您轉：${HUBS.map(h=>`<span class="sw" style="background:${C[GOF[h]]}"></span>${byId[h].name}`).join('、')}。左上角是 Mac 硬碟儀表板。`],
- ['點一顆星球',`點下去，星球會飛到中間，周圍亮起裡面的成員。再點任何一個成員，右邊說明卡會用一道光線連過去，告訴您它是誰、現在狀況。<span class="sw" style="background:${C.warn}"></span>一閃一閃的黃點＝要補的地方。`],
- ['換下一個、回到全景','電腦：按鍵盤 ← → 一個一個看，按 Esc 回到全景。手機：直接用手指點，上方有「← 回全景」。不想自己點，就按「▶ 導覽」，每 4 秒介紹一顆，碰一下就停。'],
+ ['點一顆星球',`點下去，星球會飛到中間，周圍亮起裡面的成員。點任何一個成員，它的網頁會直接打開，右邊說明卡也會用一道光線連過去，告訴您它是誰、現在狀況。顧問師天團沒有分成員，點了直接打開網頁。<span class="sw" style="background:${C.warn}"></span>一閃一閃的黃點＝要補的地方。`],
+ ['換下一個、回到全景','要回全景：再點一次中間那顆星球，或點旁邊空白處就回來。電腦也可以按 ← → 一個一個看、按 Enter 打開。不想自己點，就按「▶ 導覽」，每 4 秒介紹一顆，碰一下就停。'],
  ['直接跟賈維斯說話','右下角是「賈維斯總櫃檯」（手機按「💬 跟賈維斯說」）。第一次用手機號碼＋密碼登入，之後直接打字或按 🎤 用說的。問狀況它馬上回；叫它去做事（例如「把全部黃燈處理掉」），它會交給 Mac 上的軍師，做完結果回到這裡，Telegram 也會通知您。說明卡上的「💬 直接問賈維斯」「🛠 請賈維斯處理這個黃燈」按一下就送出。']
 ];
 let gi=0;function gShow(){$('gS').textContent=`${gi+1} / ${GUIDE.length}`;$('gT').textContent=GUIDE[gi][0];$('gP').innerHTML=GUIDE[gi][1];
