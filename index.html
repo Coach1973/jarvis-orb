@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="大樹教練的 AI 團隊、工作系統與人脈，畫成一個會轉的星系：點星球飛進去，看每個成員現在的狀況。">
+<meta name="description" content="大樹教練的 AI 團隊、工作系統、人脈、顧問師天團、結繩領導學與 BNI 商務團隊，畫成一個會轉的星系：點星球飛進去，看每個成員現在的狀況。">
 <title>賈維斯星球</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-/* 版面：整頁是太空控制室。中央金色星球＝大樹教練，三顆星球繞著轉；右側（手機為下方）說明卡，用一道光線連到點中的星球。刻意只做深色一種外觀 */
+/* 版面：整頁是太空控制室。中央金色星球＝大樹教練，六顆星球邊自轉邊繞著轉；右側（手機為下方）說明卡，用一道光線連到點中的星球。刻意只做深色一種外觀 */
 :root{
   --bg:#05090f; --panel:rgba(10,20,30,.9); --line:#22394b; --fg:#e8f0f5; --dim:#9cb2c1;
   --core:#ffd36b; --ai:#5fd4e6; --work:#7fe0a8; --life:#f2a3c9; --warn:#f0c062;
@@ -28,8 +28,9 @@ body.opening #stage{filter:blur(14px) brightness(.6)}
 
 /* 星球 */
 .pl{position:absolute;left:0;top:0;border:0;background:none;padding:0;cursor:pointer;transform-origin:center;will-change:transform}
-.pl img{display:block;width:100%;height:100%;mix-blend-mode:screen;border-radius:50%;transition:filter .3s}
-.pl:hover img,.pl:focus-visible img{filter:brightness(1.25)}
+.pl img{display:block;width:100%;height:100%;mix-blend-mode:screen;border-radius:50%;transition:filter .3s;filter:hue-rotate(var(--hue,0deg));animation:spin var(--spd,60s) linear infinite}
+.pl:hover img,.pl:focus-visible img{filter:hue-rotate(var(--hue,0deg)) brightness(1.25)}
+@keyframes spin{to{transform:rotate(360deg)}}
 .pl .nm{position:absolute;left:50%;top:100%;transform:translate(-50%,2px);white-space:nowrap;font-size:20px;font-weight:700;text-shadow:0 0 8px #000,0 0 3px #000}
 .pl.sel::after{content:"";position:absolute;inset:-8%;border-radius:50%;border:2px solid currentColor;opacity:.7;animation:ring 1.6s ease-out infinite}
 @keyframes ring{from{transform:scale(.92);opacity:.8}to{transform:scale(1.12);opacity:0}}
@@ -50,6 +51,12 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
 .stats{display:flex;gap:18px;flex-wrap:wrap}
 .stats div{display:flex;align-items:baseline;gap:6px;color:var(--dim)}
 .stats b{font-family:var(--mono);font-size:26px;font-variant-numeric:tabular-nums}
+#dash{display:flex;flex-direction:column;gap:6px;background:rgba(10,20,30,.7);border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:min(420px,100%)}
+#dash .dt{font-size:20px;color:var(--dim)}
+#dash .dr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:20px}
+#dash .tr{height:10px;border-radius:5px;background:#12202c;overflow:hidden}
+#dash .tr i{display:block;height:100%;width:0;border-radius:5px;transition:width 1.2s ease}
+#dash .pc{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
 #card{position:fixed;z-index:6;right:max(16px,env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));width:min(420px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;backdrop-filter:blur(8px);overflow:hidden}
 #card .bar{position:absolute;left:0;top:0;height:3px;width:0;background:var(--core)}
@@ -132,7 +139,8 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
   #card{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-height:36vh;overflow:auto;padding:14px 16px}
   #card h2{font-size:24px}
   #card>.acts{bottom:-14px;margin:0 -16px -14px;padding:8px 16px 10px}
-  #ctl{bottom:auto;top:calc(150px + env(safe-area-inset-top,0px))}#ctl .btn{padding:6px 10px}
+  #ctl{bottom:auto;top:calc(230px + env(safe-area-inset-top,0px))}
+  #dash{padding:8px 12px}#dash .dr{font-size:16px;gap:8px}#dash .dt{font-size:16px}#ctl .btn{padding:6px 10px}
   #hint{display:none}
   .moon span{display:none}.moon.sel span{display:block}
   #chat{inset:0;width:auto;height:auto;border-radius:0;display:none;padding-top:env(safe-area-inset-top,0px)}
@@ -140,7 +148,7 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
   #chat .x{display:block}
   #chatOpen{display:inline-block;color:var(--core);border-color:#7a6430;background:#2b2412}
 }
-@media (prefers-reduced-motion:reduce){.pl.sel::after,.moon.wn i{animation:none}#stage{transition:none}}
+@media (prefers-reduced-motion:reduce){.pl.sel::after,.moon.wn i,.pl img{animation:none}#stage{transition:none}}
 </style>
 </head>
 <body class="opening">
@@ -159,11 +167,11 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
 <header>
   <h1>賈維斯星球</h1>
   <div class="stats">
-    <div><b data-n="13" style="color:var(--ai)">0</b>位 AI</div>
-    <div><b data-n="8" style="color:var(--work)">0</b>套工作系統</div>
-    <div><b data-n="5" style="color:var(--life)">0</b>個人脈圈</div>
-    <div><b data-n="4" style="color:var(--warn)">0</b>處黃燈</div>
+    <div><b id="nAi" style="color:var(--ai)">0</b>位 AI</div>
+    <div><b id="nPl" style="color:var(--work)">0</b>顆星球</div>
+    <div><b id="nWn" style="color:var(--warn)">0</b>處黃燈</div>
   </div>
+  <div id="dash" aria-label="Mac 硬碟儀表板"><span class="dt">🛰 Mac 硬碟儀表板</span><span class="dt" id="dashMsg">讀取中…</span></div>
 </header>
 
 <aside id="card" aria-live="polite">
@@ -233,34 +241,48 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em}
 </div>
 
 <script>
-const C={core:'#ffd36b',ai:'#5fd4e6',work:'#7fe0a8',life:'#f2a3c9',warn:'#f0c062'};
+const C={core:'#ffd36b',ai:'#5fd4e6',work:'#7fe0a8',life:'#f2a3c9',sky:'#ffb36b',rpl:'#b99cff',bni:'#ff7a7a',warn:'#f0c062'};
+// 星球：[群組, 圖, 色相偏移, 自轉一圈秒數]（新三顆沿用現有星球圖換色）
+const PL={coach:['core','core',0,90],h_ai:['ai','ai',0,40],h_work:['work','work',0,50],h_life:['life','life',0,45],h_sky:['sky','core',-25,55],h_rpl:['rpl','ai',75,48],h_bni:['bni','life',30,42]};
 // [id, 名稱, 群組, 說明, 狀態(ok/wn), 對 AI 說的一句話]
 const N=[
- ['coach','大樹教練','core','所有 AI 與系統都圍著您轉。三顆星球是您的 AI 團隊、工作系統、人脈與生活。','ok','「賈維斯，今天哪裡亮黃燈？」'],
- ['h_ai','AI 團隊','ai','Mac 軍師、Muse、赫米斯，加上 10 個小龍蝦分身。','ok','「AI 團隊全部報一下狀況」'],
- ['h_work','工作系統','work','活動、作品、顧問團、課程，全部自動連動。','ok','「工作系統有哪裡卡住？」'],
+ ['coach','大樹教練','core','所有 AI 與系統都圍著您轉。六顆星球：AI 團隊、工作系統、人脈與生活、顧問師天團、結繩領導學、BNI 商務團隊。','ok','「賈維斯，今天哪裡亮黃燈？」'],
+ ['h_ai','AI 團隊','ai','Mac 軍師、Muse、赫米斯，加上 9 個小龍蝦分身；名字後面括號是它住在哪個平台。','ok','「AI 團隊全部報一下狀況」'],
+ ['h_work','工作系統','work','活動、小講、作品入口、互動教材、開店平台，全部自動連動。','ok','「工作系統有哪裡卡住？」'],
  ['h_life','人脈與生活','life','名片、協會、校友會、榮樹下、愛心消費運動。','ok','「這週有誰該聯絡？」'],
- ['junshi','Mac 軍師','ai','Mac 上的 Claude，負責策略判斷、修系統、上架網頁。','ok','「軍師，幫我把這頁改一下」'],
- ['muse','Muse','ai','雲端寫手，Mac 與聯想兩個帳號記憶不通，靠信箱交接。','ok','「Muse，讀信後回報結論」'],
- ['hermes','赫米斯','ai','另一套 AI 閘道，跟分身共用 MiniMax 金鑰。','ok','「赫米斯今天用了多少額度？」'],
- ['b_main','小龍蝦主線','ai','Telegram／LINE 的主分身。','ok','「小龍蝦，幫我查名片」'],
- ['b_kong','孔大哥的分身','ai','孔大哥專屬。','ok','「孔大哥的分身今天回了幾則？」'],
- ['b_peipei','巴哈','ai','佩佩老師專屬，做海報、簡報。','ok','「巴哈今天有沒有卡住？」'],
- ['b_bni','BNI 台南分身','ai','BNI 台南群組。','ok','「BNI 台南群組有新問題嗎？」'],
- ['b_thoughts','教練碎碎念','ai','記錄您的想法與靈感。','ok','「把我今天的碎碎念整理成三點」'],
- ['b_yijing','怡靜的分身','ai','怡靜 AI 群。','ok','「怡靜那邊有待辦嗎？」'],
- ['b_yang','Simona 的分身','ai','Simona 專屬。','ok','「Simona 的分身狀況如何？」'],
- ['b_rong','榮樹下分身','ai','榮樹下 LINE 群。','ok','「榮樹下這週有誰預約？」'],
- ['b_yunxi','芸熙','ai','11/29 從 VPS 搬到 Mac；做簡報還沒實測。','wn','「芸熙試做一份簡報給我看」'],
- ['b_shan','杉榕（大A師兄）','ai','11/29 從 VPS 搬到 Mac；簡報已送達。','ok','「杉榕的簡報再優化一版」'],
+ ['h_sky','顧問師天團','sky','人才軍火庫：照片牆、商務團隊資源、30 分鐘預約。','ok','「把 OO 放上顧問師天團」'],
+ ['h_rpl','結繩領導學','rpl','工作坊、傘繩 DIY、線上課程、結繩戰報、百人導師。','ok','「結繩領導學下一場是什麼時候？」'],
+ ['h_bni','BNI 商務團隊','bni','真誠、真貴、真鑫、真鑽等 7 組網站與培訓開票。','ok','「真誠分會網站換一張照片」'],
+ ['junshi','Mac 軍師（Claude）','ai','Mac 上的 Claude，負責策略判斷、修系統、上架網頁。','ok','「軍師，幫我把這頁改一下」'],
+ ['muse','Muse（Meta）','ai','雲端寫手，Mac 與聯想兩個帳號記憶不通，靠信箱交接。','ok','「Muse，讀信後回報結論」'],
+ ['hermes','赫米斯（MiniMax）','ai','另一套 AI 閘道，跟分身共用 MiniMax 金鑰。','ok','「赫米斯今天用了多少額度？」'],
+ ['b_main','小龍蝦（MiniMax）','ai','主分身，Telegram 與 LINE 都接，跑 MiniMax。','ok','「小龍蝦，幫我查名片」'],
+ ['b_kong','孔大哥（電報）','ai','孔大哥專屬，住在 Telegram。','ok','「孔大哥的分身今天回了幾則？」'],
+ ['b_peipei','巴哈（電報）','ai','佩佩老師專屬，做海報、簡報，住在 Telegram。','ok','「巴哈今天有沒有卡住？」'],
+ ['b_yijing','怡靜（電報）','ai','怡靜 AI 群，住在 Telegram。','ok','「怡靜那邊有待辦嗎？」'],
+ ['b_yang','楊尚儒（電報）','ai','楊尚儒老師的分身，住在 Telegram。','ok','「楊尚儒老師的分身狀況如何？」'],
+ ['b_shan','杉榕（電報）','ai','大A師兄，BNI 夥伴；11/29 從 VPS 搬到 Mac，住在 Telegram。','ok','「杉榕的簡報再優化一版」'],
+ ['b_bni','台南分身（LINE）','ai','BNI 大台南 LINE 群組。','ok','「台南群組有新問題嗎？」'],
+ ['b_rong','榮樹下分身（LINE）','ai','榮樹下 LINE 群。','ok','「榮樹下這週有誰預約？」'],
+ ['b_thoughts','教練碎碎念（LINE）','ai','記錄您的想法與靈感，住在 LINE。','ok','「把我今天的碎碎念整理成三點」'],
  ['w_event','活動報名系統','work','報名、簽到、抽獎；報名即時通知群。','ok','「這場活動現在幾人報名？」'],
  ['w_talk','大樹小講','work','活動池 14 筆，8 筆還沒標主講／協辦。','wn','「大樹小講還缺哪幾場沒標？」'],
  ['w_go','大樹入口','work','501 件作品、12 類；重複 32 筆待整理。','wn','「大樹入口幫我找 OO 那一頁」'],
- ['w_sky','顧問師天團','work','人才軍火庫，首頁照片牆 64 格；蓓霖已上前排。','ok','「把 OO 放上顧問師天團」'],
- ['w_bni','BNI 商務團隊網站','work','真誠、真貴、真鑫、真鑽等 7 組網站。','ok','「真誠分會網站換一張照片」'],
- ['w_rpl','結繩領導學苑','work','百人導師、結繩戰報、傘繩線上課程。','ok','「傘繩課程這週有新學員嗎？」'],
  ['w_edu','互動式教材','work','超能力、AI 影響力等現場互動頁。','ok','「下一場用哪個互動頁？」'],
  ['w_ismart','iSmart 開店平台','work','30 天試行中，等您登入與訂售價。','wn','「iSmart 試行進度報告」'],
+ ['s_wall','人才軍火庫照片牆','sky','首頁照片牆 64 格；蓓霖已上前排。','ok','「照片牆把 OO 往前排」'],
+ ['s_tut','商務團隊資源','sky','南應大 /tut/ 專屬商務團隊資源頁。','ok','「商務團隊加一位 OO」'],
+ ['s_book','30 分鐘預約','sky','團隊邀請函的預約與 AI 媒合。','ok','「這週有誰預約 30 分鐘？」'],
+ ['r_main','結繩領導學主站','rpl','兩日工作坊、企業講座、顧問、專書介紹。','ok','「結繩領導學主站換一張照片」'],
+ ['r_diy','傘繩 DIY','rpl','半天手作；2027 年 3/17 蘭都、4/14 沐藝家。','ok','「傘繩 DIY 現在幾人報名？」'],
+ ['r_class','傘繩線上課程','rpl','購課登記 → 後台開通 → 學員登入。','ok','「傘繩課程這週有新學員嗎？」'],
+ ['r_report','結繩戰報','rpl','開課倒數、目標達成率、邀請人統計。','ok','「結繩戰報給我最新數字」'],
+ ['r_mentor','百人導師','rpl','結繩領導學的導師群。','ok','「百人導師現在幾位？」'],
+ ['n_zc','真誠分會','bni','真誠分會來賓網站。','ok','「真誠分會網站換一張照片」'],
+ ['n_zg','真貴分會','bni','真貴分會來賓網站。','ok','「真貴分會網站更新一下」'],
+ ['n_zx','真鑫分會','bni','真鑫分會來賓網站。','ok','「真鑫分會網站更新一下」'],
+ ['n_zz','真鑽分會','bni','真鑽分會來賓網站。','ok','「真鑽分會網站更新一下」'],
+ ['n_inv','BNI 培訓開票','bni','培訓費、入會續約發票紀錄（ezPay）。','ok','「OO 開過票沒？」'],
  ['l_card','名片媒合','life','照片丟進資料夾，幾秒自動辨識入庫。','ok','「幫我查 OO 的名片」'],
  ['l_tut','南應大校友會','life','理監事名單、校友之歌、邀請卡產生器。','ok','「幫 OO 做一張邀請卡」'],
  ['l_assoc','協會的家','life','各協會頁面集合。','ok','「協會的家新增一個協會」'],
@@ -268,8 +290,8 @@ const N=[
  ['l_love','百萬人愛心消費運動','life','大A師兄（杉榕）的計畫，目標 2029 年 3 萬家愛心商店。','ok','「愛心消費運動簡報給我最新版」']
 ].map(([id,name,g,desc,st,say])=>({id,name,g,desc,st,say}));
 const byId=Object.fromEntries(N.map(n=>[n.id,n]));
-const HUBS=['h_ai','h_work','h_life'], GOF={h_ai:'ai',h_work:'work',h_life:'life'};
-const GNAME={core:'CORE・中心',ai:'AI 團隊',work:'工作系統',life:'人脈與生活'};
+const HUBS=Object.keys(PL).filter(k=>k!=='coach'), GOF=Object.fromEntries(HUBS.map(h=>[h,PL[h][0]]));
+const GNAME={core:'CORE・中心',ai:'AI 團隊',work:'工作系統',life:'人脈與生活',sky:'顧問師天團',rpl:'結繩領導學',bni:'BNI 商務團隊'};
 const members=g=>N.filter(n=>n.g===g&&!n.id.startsWith('h_'));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=id=>document.getElementById(id);
@@ -287,20 +309,20 @@ function drawStars(t){pmx+=(mx-pmx)*.04;pmy+=(my-pmy)*.04;cx2.clearRect(0,0,W,H)
 
 /* 建立星球與成員 */
 const sky=$('sky'),EL={};
-function mkPlanet(id,img,color){const n=byId[id];const b=document.createElement('button');b.type='button';b.className='pl';b.style.color=color;
+function mkPlanet(id){const [g,img,hue,spd]=PL[id],color=C[g],n=byId[id];const b=document.createElement('button');b.type='button';b.className='pl';b.style.color=color;b.style.setProperty('--hue',hue+'deg');b.style.setProperty('--spd',spd+'s');
   b.innerHTML=`<img src="img/${img}.webp" alt="" width="640" height="640"><span class="nm" style="color:${color}">${n.name}</span>`;
   b.setAttribute('aria-label',n.name);b.addEventListener('click',()=>{userAct();onPlanet(id);});sky.appendChild(b);EL[id]=b;}
-mkPlanet('coach','core',C.core);mkPlanet('h_ai','ai',C.ai);mkPlanet('h_work','work',C.work);mkPlanet('h_life','life',C.life);
+Object.keys(PL).forEach(mkPlanet);
 N.filter(n=>!n.id.startsWith('h_')&&n.id!=='coach').forEach(n=>{const b=document.createElement('button');b.type='button';b.className='moon'+(n.st==='wn'?' wn':'');
   b.style.color=n.st==='wn'?C.warn:C[n.g];b.innerHTML=`<i></i><span>${n.name}</span>`;b.setAttribute('aria-label',n.name);b.style.opacity=0;b.tabIndex=-1;
   b.addEventListener('click',()=>{userAct();select(n.id);});sky.appendChild(b);EL[n.id]=b;});
 
 /* 狀態 */
 let mode='galaxy',focusG=null,sel='coach',fp=0,rot=0,last=0;
-let touring=false,tourT=0,tourI=0;const TOUR=['coach','h_ai','h_work','h_life'],TOUR_MS=4000;
+let touring=false,tourT=0,tourI=0;const TOUR=['coach',...HUBS],TOUR_MS=4000;
 
 function layout(){const wide=W>760;const availW=wide?W-460:W;const cx=wide?availW/2+10:W/2;const cy=wide?H*.5:H*.45;
-  const S=Math.min(availW,H*(wide?1:.62));return {cx,cy,S,RX:Math.min(availW*.38,S*.62),RY:S*.2};}
+  const S=Math.min(availW,H*(wide?1:.62));return {cx,cy,S,RX:Math.min(availW*.4,S*.66),RY:S*.29};}
 
 function frame(t){const dt=Math.min(64,t-(last||t));last=t;drawStars(t);
   if(!reduce&&mode==='galaxy')rot+=dt*0.00008;
@@ -311,7 +333,7 @@ function frame(t){const dt=Math.min(64,t-(last||t));last=t;drawStars(t);
   // 中心
   const cs=S*.30*(1-fp*.55),cox=cx-fp*RX*.95,coy=cy-fp*RY*1.6;
   place(EL.coach,cox,coy,cs,2,1-fp*.9);EL.coach.style.pointerEvents=fp>.5?'none':'auto';
-  HUBS.forEach((id,i)=>{const a=rot+i*2*Math.PI/3+Math.PI/2;let x=cx+RX*Math.cos(a),y=cy+RY*Math.sin(a);const d=(Math.sin(a)+1)/2;let sz=S*.19*(.72+.4*d),op=1,z=y>cy?3:1;
+  HUBS.forEach((id,i)=>{const a=rot+i*2*Math.PI/HUBS.length+Math.PI/2;let x=cx+RX*Math.cos(a),y=cy+RY*Math.sin(a);const d=(Math.sin(a)+1)/2;let sz=S*.16*(.72+.4*d),op=1,z=y>cy?3:1;
     if(focusG===GOF[id]){x+=(cx-x)*fp;y+=(cy-y)*fp;sz+=(S*.30-sz)*fp;z=3;} else {op=1-fp*.92;}
     EL[id].style.pointerEvents=(focusG&&focusG!==GOF[id]&&fp>.5)?'none':'auto';
     place(EL[id],x,y,sz,z,op);});
@@ -422,13 +444,24 @@ if(SR){const mic=$('mic');mic.hidden=false;let rec=null;
     rec.onend=()=>{rec=null;mic.textContent='🎤';};rec.onerror=()=>{};mic.textContent='⏹';rec.start();});}
 api('me').then(d=>d.authed?loadHistory():showLogin()).catch(showLogin);
 
+/* 🛰 Mac 硬碟儀表板 */
+async function loadDisk(){try{const r=await fetch('/api/jarvis/disk');const d=await r.json();const box=$('dash');box.querySelectorAll('.dr').forEach(x=>x.remove());$('dashMsg').hidden=true;
+  (d.disks||[]).forEach(k=>{const row=document.createElement('div');row.className='dr';
+    if(k.offline){row.innerHTML=`<span>${k.name}</span><span class="tr"></span><span class="pc" style="color:var(--warn)">沒接上</span>`;}
+    else{const col=k.pct>=90?'#ff7a7a':k.pct>=75?C.warn:C.work;row.innerHTML=`<span>${k.name}</span><span class="tr"><i style="background:${col}"></i></span><span class="pc">${k.pct}%<small style="color:var(--dim)">（${k.used}／${k.total} GB）</small></span>`;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>row.querySelector('i').style.width=k.pct+'%'));}
+    box.append(row);});}
+  catch(_){$('dashMsg').textContent='讀不到硬碟資料';}}
+loadDisk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadDisk();});
+
 /* ③ 數字跳動 */
+$('nAi').dataset.n=members('ai').length;$('nPl').dataset.n=HUBS.length;$('nWn').dataset.n=N.filter(n=>n.st==='wn').length;
 function countUp(){document.querySelectorAll('.stats b').forEach(b=>{const to=+b.dataset.n,t0=performance.now();
   const f=t=>{const p=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-p,3);b.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(f);};requestAnimationFrame(f);});}
 
 /* 說明書（4 步） */
 const GUIDE=[
- ['先看全景',`中間金色的是您，大樹教練。三顆星球繞著您轉：<span class="sw" style="background:${C.ai}"></span>青色是 AI 團隊、<span class="sw" style="background:${C.work}"></span>綠色是工作系統、<span class="sw" style="background:${C.life}"></span>粉色是人脈與生活。`],
+ ['先看全景',`中間金色的是您，大樹教練。六顆星球一邊自轉、一邊繞著您轉：${HUBS.map(h=>`<span class="sw" style="background:${C[GOF[h]]}"></span>${byId[h].name}`).join('、')}。左上角是 Mac 硬碟儀表板。`],
  ['點一顆星球',`點下去，星球會飛到中間，周圍亮起裡面的成員。再點任何一個成員，右邊說明卡會用一道光線連過去，告訴您它是誰、現在狀況。<span class="sw" style="background:${C.warn}"></span>一閃一閃的黃點＝要補的地方。`],
  ['換下一個、回到全景','電腦：按鍵盤 ← → 一個一個看，按 Esc 回到全景。手機：直接用手指點，上方有「← 回全景」。不想自己點，就按「▶ 導覽」，每 4 秒介紹一顆，碰一下就停。'],
  ['直接跟賈維斯說話','右下角是「賈維斯總櫃檯」（手機按「💬 跟賈維斯說」）。第一次用手機號碼＋密碼登入，之後直接打字或按 🎤 用說的。問狀況它馬上回；叫它去做事（例如「把全部黃燈處理掉」），它會交給 Mac 上的軍師，做完結果回到這裡，Telegram 也會通知您。說明卡上的「💬 直接問賈維斯」「🛠 請賈維斯處理這個黃燈」按一下就送出。']
