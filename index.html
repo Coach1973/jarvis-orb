@@ -669,7 +669,7 @@ $('gNext').addEventListener('click',()=>{if(gi<GUIDE.length-1){gi++;gShow();}els
 $('gSkip').addEventListener('click',closeGuide);
 $('guide').addEventListener('keydown',e=>{if(e.key==='Escape')closeGuide();});
 
-/* 啟動：讀大樹入口資料＋後台即時資料（開頁讀一次，不定時輪詢）→ 長出整棵星系樹 */
+/* 啟動：打開頁面的當下讀一次大樹入口資料＋後台即時資料 → 長出整棵星系樹 */
 async function boot(){
   const [g,l]=await Promise.allSettled([
     fetch('/curated/go/data.js',{cache:'no-cache'}).then(r=>r.text()).then(s=>JSON.parse(s.slice(s.indexOf('=')+1).trim().replace(/;\s*$/,''))),
