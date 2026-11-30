@@ -25,7 +25,6 @@ button,input{font:inherit;color:inherit}
 #fx{width:100%;height:100%;pointer-events:none;z-index:4}
 #sky{z-index:3}
 #stage{position:fixed;inset:0;transition:filter 1.2s ease}
-body.opening #stage{filter:blur(14px) brightness(.6)}
 
 /* 星球（中心與「裡面還有東西」的子星球） */
 .pl{position:absolute;left:0;top:0;border:0;background:none;padding:0;cursor:pointer;transform-origin:center;will-change:transform}
@@ -120,18 +119,6 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em;pointer-e
 #hint{color:var(--dim);font-size:20px;max-width:330px;line-height:1.5}
 #hint kbd{font-family:var(--mono);font-size:20px;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--fg)}
 
-/* 取景器開場 */
-#open{position:fixed;inset:0;z-index:20;pointer-events:none}
-#open .c{position:absolute;width:60px;height:60px;border:3px solid var(--core);transition:all 1.1s cubic-bezier(.2,.8,.2,1)}
-#open .tl{left:6vw;top:6vh;border-right:0;border-bottom:0}#open .tr{right:6vw;top:6vh;border-left:0;border-bottom:0}
-#open .bl{left:6vw;bottom:6vh;border-right:0;border-top:0}#open .br{right:6vw;bottom:6vh;border-left:0;border-top:0}
-#open.focus .tl{left:30vw;top:28vh}#open.focus .tr{right:30vw;top:28vh}#open.focus .bl{left:30vw;bottom:28vh}#open.focus .br{right:30vw;bottom:28vh}
-#open .rec{position:absolute;left:50%;top:22vh;transform:translateX(-50%);font-family:var(--mono);font-size:20px;color:var(--core);letter-spacing:.2em}
-#open .flash{position:absolute;inset:0;background:#fff;opacity:0}
-#open.shot .flash{animation:flash .5s ease-out}
-@keyframes flash{0%{opacity:.85}100%{opacity:0}}
-#open.done{opacity:0;transition:opacity .5s}
-
 /* 說明書 */
 #guide{position:fixed;inset:0;z-index:30;background:rgba(2,6,10,.72);display:grid;place-items:center;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
 #guide .box{width:min(580px,100%);background:#0b1823;border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px;max-height:90vh;overflow:auto}
@@ -199,7 +186,7 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em;pointer-e
 @media (prefers-reduced-motion:reduce){.pl.sel::after,.moon.wn i,.pl img{animation:none}#stage{transition:none}}
 </style>
 </head>
-<body class="opening">
+<body>
 
 <div id="stage">
   <canvas id="stars"></canvas>
@@ -282,7 +269,6 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em;pointer-e
 </nav>
 <div id="crumb" aria-label="現在的位置"></div>
 
-<div id="open" aria-hidden="true"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span><span class="rec">● 對焦中</span><div class="flash"></div></div>
 
 <div id="guide" role="dialog" aria-modal="true" aria-labelledby="gT" hidden>
   <div class="box">
@@ -324,6 +310,18 @@ const L=(name,desc,o={})=>({name,full:name,desc,...o});
 function eduList(){const RN=/互動式?(教材|網頁|工作坊|頁|闖關|專場)|實戰訓練|活教材/,RD=/互動式?(教材|工作坊|專場|闖關)|活教材/;
   const hand=pick(['https://event.bymyway.com/curated/superpower-game/','https://event.bymyway.com/curated/superpower-1120/','https://event.bymyway.com/curated/superpower/','https://event.bymyway.com/curated/invite-superpower/','https://event.bymyway.com/curated/time-secret/','https://event.bymyway.com/curated/bni-gusest/','https://event.bymyway.com/curated/business-bni/','https://event.bymyway.com/curated/bni-trust/']);
   return G?uniq([...hand,...G.items.filter(x=>!/admin|archive/.test(x.k||'')&&!/[?]key=|\/pv\//.test(x.u)&&x.u.includes('event.bymyway.com')&&(RN.test(x.n)||RD.test(x.d||''))).map(it2n)]):[];}
+
+// 黃燈接真實狀態（2026-11-30）：網站打不開、大樹入口超過 2 天沒重建或有待分類、活動池有沒判出角色的 → 才亮黃燈
+function siteLight(key,okDesc){const x=(LIVE.sites||{})[key];if(!x)return{desc:okDesc+'（這次沒查到網站狀態）'};
+  return x.ok?{desc:okDesc,st:'ok'}:{desc:okDesc,st:'wn',warn:`網站現在打不開（${x.code?'HTTP '+x.code:'連不上'}）。`};}
+function goLight(){const o=siteLight('go','所有作品的總入口，可以搜尋、分類瀏覽。');if(o.st==='wn'||!G)return o;
+  const age=(Date.now()-new Date(G.built.replace(' ','T')+':00+08:00'))/864e5,td=(G.cats.find(c=>c.id==='todo')||{i:[]}).i.length;
+  if(td)return{...o,st:'wn',warn:`有 ${td} 件作品還沒分類。`};
+  if(age>2)return{...o,st:'wn',warn:`已經 ${Math.floor(age)} 天沒重建（最後一次 ${G.built}），新作品可能沒進來。`};
+  return{...o,desc:o.desc+`最後重建 ${G.built}。`};}
+function talkLight(){const t=LIVE.talk;if(!t)return null;
+  return L('大樹小講活動池',`活動池共 ${t.total} 場，在大樹小講上 ${t.on} 場（未來 ${t.upcoming} 場），協辦 ${t.assist} 場。`,
+    {u:'https://event.bymyway.com/campaign/admin',...(t.unrole?{st:'wn',warn:`有 ${t.unrole} 場還沒判出大樹教練的角色（主講／協辦）。`}:{})});}
 
 function eventNodes(){return (LIVE.events||[]).map(e=>{const need=e.own&&e.bt&&e.up&&!e.signup;
   return {name:short(e.t),full:e.t,u:e.u,desc:`${e.up?'下一場':'剛辦完'} ${e.date.slice(5).replace('-','/')}・${e.role||'角色未判'}`+(e.bt?'・在大樹小講上':'')+(e.signup?'・已掛大樹報名系統':'・沒掛大樹報名系統'),
@@ -373,7 +371,7 @@ function buildTree(){const T=LIVE.talent||{},st=G?G.stats:{all:0,cats:0};
     H('每天看的戰情','bni','全區戰情儀表板、培訓總覽、來賓總覽、邀約排行、燈號表。',()=>ser('bni','最常看')),
     H('後台系統','bni','信用証追蹤、開發票、培訓紀錄、名片資料庫、找人才、產業鏈媒合、大台南小幫手。',()=>ser('bni','後台')),
     H('各分會','bni','真誠、真鑽、真鑫、真貴、Team 01，加上大台南南區分會總表與培訓行事曆。',()=>uniq([...pick(['https://chapters.bymyway.com/','https://event.bymyway.com/tainan-calender/']),...ser('bni','各分會戰情儀表板')])),
-    H('培訓教材','bni','上台用的互動教材與工作坊頁。',()=>pick(['https://event.bymyway.com/curated/superpower/','https://event.bymyway.com/curated/a-to-b/','https://event.bymyway.com/curated/time-secret/','https://event.bymyway.com/curated/bni-story/','https://event.bymyway.com/curated/bni-gusest/','https://event.bymyway.com/curated/bni-trust/','https://event.bymyway.com/curated/business-bni/','https://event.bymyway.com/curated/bni-workshop/'])),
+    H('培訓教材','bni','上台用的互動教材與工作坊頁；大樹入口有新的 BNI 互動教材會自動加進來。',()=>uniq([...pick(['https://event.bymyway.com/curated/superpower/','https://event.bymyway.com/curated/a-to-b/','https://event.bymyway.com/curated/time-secret/','https://event.bymyway.com/curated/bni-story/','https://event.bymyway.com/curated/bni-gusest/','https://event.bymyway.com/curated/bni-trust/','https://event.bymyway.com/curated/business-bni/','https://event.bymyway.com/curated/bni-workshop/']),...eduList().filter(x=>x.k==='bni')])),
     H('團隊計畫','bni','全世界最優秀的團隊計畫、組隊筆記、AI 企業團隊戰略、百人軍火庫、信任遊戲。',()=>uniq([...ser('bnipick').filter(x=>/團隊|軍火庫|組隊|DNA|信任/.test(x.full)),...ser('team','計劃核心頁')])),
     H('BNI 全部作品','bni','大樹入口「BNI 商務團隊」分類的全部網頁。',()=>cat('bni'))]),
   H('人才資料庫','sky',`主力戰線：顧問師天團已上架 ${T.published??'—'} 位、未上架 ${T.pending??'—'} 位。做網頁的工具、上下架後台、人才調到哪裡用，都在這裡。`,[
@@ -383,7 +381,7 @@ function buildTree(){const T=LIVE.talent||{},st=G?G.stats:{all:0,cats:0};
     H('人才用到哪裡','sky','同一批人才資料，拿去協會顧問團、真 AI 線上峰會、AI 百人導師、校友會理監事都能用。',()=>pick(['https://event.bymyway.com/curated/nmda/','https://event.bymyway.com/curated/zhen-ai-summit/','https://event.bymyway.com/curated/real-ai/','https://event.bymyway.com/curated/turnforyou/','https://mentor100.bymyway.com/','https://event.bymyway.com/tut/','https://event.bymyway.com/curated/tut-membership/','https://team.bymyway.com/'])),
     H('個人品牌頁','sky','大樹入口「人物・個人品牌」分類的全部個人頁。',()=>cat('people'))]),
   H('大樹小講','work','辦活動的星球：最近的場次直接圍著轉，另外還有互動式教材、活動後台與現場工具、全部課程活動。',()=>[
-    ...eventNodes(),
+    ...eventNodes(),talkLight(),
     H('互動式教材','work','現場上課用的互動網頁；大樹入口有新的會自動加進來。',eduList),
     H('活動後台與現場工具','work','場次管理、活動後台、課程上架、簽到、抽獎、掃描檔、教材後台。',()=>pick(['https://event.bymyway.com/bigtree/','https://event.bymyway.com/admin/sessions','https://event.bymyway.com/admin/login?next=/admin','https://event.bymyway.com/campaign/admin','https://event.bymyway.com/qr/checkin-print.html','https://event.bymyway.com/wheel','https://event.bymyway.com/qr/wheel-print.html','https://event.bymyway.com/slides','https://event.bymyway.com/materials/admin','https://peipei-event.bymyway.com/admin/login?next=/admin'])),
     H('全部課程活動','work','大樹入口「課程・活動」分類的全部網頁。',()=>cat('course'))]),
@@ -411,8 +409,8 @@ function buildTree(){const T=LIVE.talent||{},st=G?G.stats:{all:0,cats:0};
     H('特助養成','ai','特助 21 心法、實踐故事、試金石。',()=>ser('jarvis','特助養成'))]),
   H('聯動工作流','flow','把一件件 SOP 串成流水線，每一步標出：🟢 已自動、🟡 要您按一下、⚪ 還沒接。灰色虛線的就是下一步要接起來的地方。',flows),
   H('大樹入口・全部作品','go',`您的生活足跡與所有 AI 作品：${st.all} 件、${st.cats} 類，照大樹入口的分類排好。`,()=>[
-    L('大樹入口','所有作品的總入口，可以搜尋、分類瀏覽。',{u:'https://event.bymyway.com/curated/go/'}),
-    L('iSmart 開店平台','30 天試行中，等您登入與訂售價。',{u:'https://www.bymyway.com.tw/',st:'wn',warn:'等您登入與訂售價。'}),
+    L('大樹入口','',{u:'https://event.bymyway.com/curated/go/',...goLight()}),
+    L('iSmart 開店平台','',{u:'https://www.bymyway.com.tw/',...siteLight('ismart','30 天試行中，等您登入與訂售價。')}),
     H('最新加入','go','最近新上架的作品。',()=>G?uniq(G.newest.map(i=>it2n(G.items[i]))):[]),
     ...(G?G.cats.filter(c=>c.i.length&&c.id!=='todo').map(c=>H(c.name,'go',`大樹入口「${c.name}」分類，共 ${c.i.length} 件。`,()=>cat(c.id))):[])])]);}
 
@@ -681,11 +679,8 @@ async function boot(){
   $('nPl').dataset.n=ROOT.kids.length;$('nIt').dataset.n=G?G.stats.all:0;$('nWn').dataset.n=warnCount(ROOT);
   const h=decodeURIComponent(location.hash.slice(1)),[hid,hp]=h.split('~');
   cur=BYID[hid]&&isHub(BYID[hid])?BYID[hid]:ROOT;page=+hp||0;build();select(cur);p=0;pTarget=1;requestAnimationFrame(frame);}
-function afterOpen(){document.body.classList.remove('opening');countUp();let seen=false;try{seen=localStorage.getItem('orb-guide-v2')==='1'}catch(_){}if(!seen)openGuide();}
-const op=$('open');
-boot().then(()=>{if(reduce){op.remove();afterOpen();}
-  else{setTimeout(()=>op.classList.add('focus'),150);setTimeout(()=>{op.classList.add('shot');document.body.classList.remove('opening');},1500);
-    setTimeout(()=>{op.classList.add('done');afterOpen();},2000);setTimeout(()=>op.remove(),2600);}});
+function afterOpen(){countUp();let seen=false;try{seen=localStorage.getItem('orb-guide-v2')==='1'}catch(_){}if(!seen)openGuide();}
+boot().then(afterOpen);   // 2026-11-30 教練：開場對焦動畫沒意義，拿掉，打開就是星球
 </script>
 </body>
 </html>
