@@ -70,6 +70,7 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em;pointer-e
 #dash .g{position:relative;width:72px;height:72px}#dash .g svg{width:72px;height:72px;transform:rotate(-90deg)}#dash .g circle{fill:none;stroke-width:8}#dash .g .bg{stroke:#12202c}#dash .g .fg{stroke-linecap:round;transition:stroke-dashoffset 1.2s ease}
 #dash .g b{position:absolute;inset:0;display:grid;place-items:center;font:600 20px var(--mono);font-variant-numeric:tabular-nums}
 #dash .nm{font-size:16px;line-height:1.2}#dash .gb{font-size:14px;color:var(--dim);font-family:var(--mono)}
+#dash .tp{font-size:14px;font-family:var(--mono)}#dash .tp.na{color:var(--dim);font-family:inherit}
 #dash .pc{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
 /* 搜尋 */
@@ -217,7 +218,7 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em;pointer-e
     <input id="q" type="search" autocomplete="off" placeholder="搜尋人名、活動、協會、後台…（按 / ）" aria-label="搜尋賈維斯星球" aria-controls="res">
     <div id="res" hidden></div>
   </div>
-  <div id="dash" data-pf-small-ok aria-label="Mac 硬碟儀表板"><span class="dt">🛰 硬碟</span><span class="dt" id="dashMsg">讀取中…</span></div>
+  <div id="dash" data-pf-small-ok aria-label="Mac 硬碟儀表板"><span class="dt">🛰 硬碟・溫度</span><span class="dt" id="dashMsg">讀取中…</span></div>
 </header>
 
 <aside id="card" aria-live="polite">
@@ -660,7 +661,15 @@ async function loadDisk(){try{const r=await fetch('/api/jarvis/disk');const d=aw
     if(k.offline){row.innerHTML=`<div class="g"><svg viewBox="0 0 72 72"><circle class="bg" cx="36" cy="36" r="${R}"/></svg><b style="font-size:16px;color:var(--warn)">沒接上</b></div><span class="nm">${nm}</span>`;}
     else{const col=k.pct>=90?'#ff7a7a':k.pct>=75?C.warn:C.work;row.innerHTML=`<div class="g"><svg viewBox="0 0 72 72"><circle class="bg" cx="36" cy="36" r="${R}"/><circle class="fg" cx="36" cy="36" r="${R}" stroke="${col}" stroke-dasharray="${L}" stroke-dashoffset="${L}"/></svg><b>${k.pct}%</b></div><span class="nm">${nm}</span><span class="gb">${k.used}/${k.total}G</span>`;
       requestAnimationFrame(()=>requestAnimationFrame(()=>row.querySelector('.fg').style.strokeDashoffset=L*(1-k.pct/100)));}
-    box.append(row);});}
+    if(!k.offline){const tp=document.createElement('span');/* 溫度（12-01）：外接 SSD 經硬碟盒讀不到 */
+      if(k.temp==null){tp.className='tp na';tp.textContent='🌡 讀不到';row.title+='；溫度讀不到（硬碟盒不讓 Mac 讀）';}
+      else{tp.className='tp';tp.textContent=`🌡 ${k.temp}°C`;tp.style.color=k.temp>=70?'#ff7a7a':k.temp>=60?C.warn:C.work;row.title+=`；溫度 ${k.temp}°C`;}
+      row.append(tp);}
+    box.append(row);});
+  if(d.mac_temp!=null){const t=d.mac_temp,col=t>=95?'#ff7a7a':t>=85?C.warn:C.work,pc=Math.min(100,t);/* Mac 晶片溫度：85 黃、95 紅 */
+    const row=document.createElement('div');row.className='dr';row.title=`Mac 晶片溫度 ${t}°C（85°C 黃燈、95°C 紅燈）`;
+    row.innerHTML=`<div class="g"><svg viewBox="0 0 72 72"><circle class="bg" cx="36" cy="36" r="${R}"/><circle class="fg" cx="36" cy="36" r="${R}" stroke="${col}" stroke-dasharray="${L}" stroke-dashoffset="${L}"/></svg><b>${t}°</b></div><span class="nm">Mac 晶片</span><span class="gb">溫度</span>`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>row.querySelector('.fg').style.strokeDashoffset=L*(1-pc/100)));box.append(row);}}
   catch(_){$('dashMsg').textContent='讀不到硬碟資料';}}
 loadDisk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadDisk();});
 
