@@ -264,7 +264,7 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em;pointer-e
     <button class="btn" id="chatOpen" type="button">💬<span class="lt"> 跟</span>賈維斯<span class="lt">說</span></button>
     <span id="pager" hidden><button class="btn" id="pgPrev" type="button" aria-label="上一圈">◀<span class="lt"> 上一圈</span></button><span id="pgN">1 / 1</span><button class="btn" id="pgNext" type="button" aria-label="下一圈"><span class="lt">下一圈 </span>▶</button></span>
   </div>
-  <div id="legend" hidden><span><b style="background:#7fe0a8"></b>已自動</span><span><b style="background:#f0c062"></b>要您按一下</span><span><b style="border:2px dashed #aab8c4"></b>還沒接</span></div>
+  <div id="legend" hidden><span><b style="background:#7fe0a8"></b>已自動</span><span><b style="background:#f0c062"></b>要您按一下</span><span><b style="border:2px dashed #aab8c4"></b>還沒接</span><span><b style="background:#9fb8ff"></b>選項（您說才做）</span></div>
   <div id="hint">點有數字的星球＝飛進去；點小光球＝直接打開網頁；點中間那顆＝回上一層。<kbd>←</kbd><kbd>→</kbd> 換一個、<kbd>Esc</kbd> 回上一層、<kbd>/</kbd> 搜尋</div>
 </nav>
 <div id="crumb" aria-label="現在的位置"></div>
@@ -290,7 +290,7 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em;pointer-e
 /* ========== 資料：星系樹 ==========
    骨架照教練 11/30 說的分法手寫；裡面的項目大多從「大樹入口」資料（/curated/go/data.js）與後台即時資料（/api/jarvis/live）自動帶出，
    所以大樹入口多一頁、活動池多一場，星球就跟著多一顆，不用回來改這頁。 */
-const C={core:'#ffd36b',ai:'#5fd4e6',work:'#7fe0a8',life:'#f2a3c9',sky:'#ffb36b',rpl:'#b99cff',bni:'#ff5a5a',flow:'#8fc4ff',go:'#c8e07a',warn:'#f0c062',auto:'#7fe0a8',semi:'#f0c062',todo:'#aab8c4'};
+const C={core:'#ffd36b',ai:'#5fd4e6',work:'#7fe0a8',life:'#f2a3c9',sky:'#ffb36b',rpl:'#b99cff',bni:'#ff5a5a',flow:'#8fc4ff',go:'#c8e07a',warn:'#f0c062',auto:'#7fe0a8',semi:'#f0c062',todo:'#aab8c4',opt:'#9fb8ff'};
 const IMG={core:['core',0],bni:['bni',0],sky:['sky',0],work:['work',0],life:['life',0],rpl:['rpl',0],ai:['ai',0],flow:['core',170],go:['work',45]};
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -331,7 +331,7 @@ function eventNodes(){return (LIVE.events||[]).map(e=>{const need=e.own&&e.bt&&e
 const S=(name,st,desc,u)=>({name,full:name,st,desc,u,step:1});
 function flows(){const T=LIVE.talent||{},ev=LIVE.events||[],noSign=ev.filter(e=>e.own&&e.up&&!e.signup).length;
   const F=(name,desc,steps)=>{const a=steps.filter(s=>s.st==='auto').length,b=steps.filter(s=>s.st==='semi').length,c=steps.filter(s=>s.st==='todo').length;
-    return H(name,'flow',desc+`\n${steps.length} 步：已自動 ${a}、要您按一下 ${b}、還沒接 ${c}。`,steps.map((s,i)=>({...s,no:i+1})),{flow:1});};
+    return H(name,'flow',desc+`\n${steps.length} 步：已自動 ${a}、要您按一下 ${b}、還沒接 ${c}`+(steps.some(s=>s.st==='opt')?`、選項 ${steps.filter(s=>s.st==='opt').length}`:'')+'。',steps.map((s,i)=>({...s,no:i+1})),{flow:1});};
   return [
   F('活動頁 → 報名 → 大樹小講','設計好活動網頁之後，一路接到報名系統、大樹小講、報名通知。',[
     S('用 TAVA／MUSE 做活動頁','semi','把需求丟給 TAVA 或 MUSE，貼的都是同一份「綜合指令集」。','https://coach1973.github.io/bigtree-web-guide/'),
@@ -347,13 +347,14 @@ function flows(){const T=LIVE.talent||{},ev=LIVE.events||[],noSign=ev.filter(e=>
     S('出圖完成通知賈維斯','auto','出圖程式一畫完就通知：Telegram 私訊教練（附一覽圖），賈維斯總櫃檯同時收到結果。'),
     S('自動接回設計好的網頁','auto','出圖程式自己查到這個網頁在哪，直接把圖換進對應位置、推上線，並檢查線上圖片打得開。'),
     S('上架並給網址','auto','接回之後推上去，自動上線、收進大樹入口。')]),
-  F('人才進資料庫 → 到處使用','一個人做好個人品牌頁，就進人才資料庫，之後協會、峰會、導師團都能直接調用。',[
-    S('做個人品牌頁（MUSE）','semi','照綜合指令集的個人品牌鐵律做，一定要有本人照。','https://coach1973.github.io/bigtree-web-guide/'),
+  F('人才進資料庫 → 到處使用','一個人做好個人品牌頁，就進人才資料庫，之後協會、分會、導師團都能直接調用。',[
+    S('做個人品牌頁（綜合指令集）','semi','把「綜合指令集」貼給 TAVA 或 MUSE，照個人品牌鐵律做，一定要有本人照。','https://coach1973.github.io/bigtree-web-guide/'),
     S('上架後自動進「未上架人才」','auto',`策展上架當下，像個人頁的自動加進未上架名單。現在未上架 ${T.pending??'—'} 位。`),
     S('教練勾選上架顧問師天團','semi',`在後台勾選就上架。現在已上架 ${T.published??'—'} 位（前段顧問師 ${T.front??'—'} 位）。`,'https://event.bymyway.com/skyteam/admin'),
-    S('自動重產邀請函名單','auto','上架或下架之後，邀請函名單自動重做並推上線。','https://event.bymyway.com/curated/team-invite-muse/'),
-    S('調派到協會顧問團','semi','例如把 10 位顧問放進中華新媒體影音發展協會；現在跟軍師說要調誰。','https://event.bymyway.com/curated/nmda/'),
-    S('真 AI 線上峰會・百人導師・理監事','semi','同一批人才資料，也拿去真 AI 線上峰會、AI 百人導師、校友會理監事顧問團。','https://event.bymyway.com/curated/zhen-ai-summit/')]),
+    S('自動重產邀請函名單','auto','上架或下架之後，邀請函名單自動重做並推上線。教練版與佩佩老師版各一份。','https://event.bymyway.com/curated/team-invite-muse/'),
+    S('佩佩老師的邀請函','auto','邀請人寫佩佩老師，對方填 30 分鐘時間後由佩佩 LINE 回覆，不排進教練行程。','https://event.bymyway.com/curated/team-invite-peipei/'),
+    S('（選項）調派到協會顧問團','opt','不是每個人都要調派：教練說要調誰才調，例如把 10 位顧問放進中華新媒體影音發展協會。','https://event.bymyway.com/curated/nmda/'),
+    S('真 AI 線上分會・百人導師・理監事','semi','同一批人才資料，也拿去真 AI 線上分會、AI 百人導師、校友會理監事顧問團。','https://event.bymyway.com/curated/zhen-ai-summit/')]),
   F('名片 → 資料庫 → 媒合','拍名片就入庫，之後找人才、找專業、產業鏈媒合都查得到。',[
     S('傳照片＋「名片」兩個字','auto','LINE 或 Telegram 都行，照片自動存進名片資料夾。'),
     S('自動辨識入庫','auto','幾秒到十幾秒內辨識完成，寫進名片資料庫。','https://namecard.bymyway.com/'),
@@ -378,7 +379,7 @@ function buildTree(){const T=LIVE.talent||{},st=G?G.stats:{all:0,cats:0};
     H('顧問師天團','sky','人才軍火庫首頁照片牆、未上架人才、AI 客服統計、團隊邀請函、為你轉身。',()=>pick(['https://event.bymyway.com/curated/skyteam/','https://event.bymyway.com/skyteam/admin','https://event.bymyway.com/concierge/admin?site=skyteam','https://event.bymyway.com/curated/team-invite-muse/','https://event.bymyway.com/curated/turnforyou/'])),
     H('做網頁：TAVA × MUSE','sky','只要一份：綜合指令集。貼給 TAVA 或 MUSE 都是它。',()=>pick(['https://coach1973.github.io/bigtree-web-guide/','https://www.tava-ai.com/chat','https://muse.ai/'])),
     H('人才上下架','sky','誰上架、誰下架，都在這幾個後台勾選。',()=>pick(['https://event.bymyway.com/skyteam/admin','https://event.bymyway.com/curation/admin','https://event.bymyway.com/campaign/admin','https://namecard.bymyway.com/team/login?next=/admin/team','https://mentor100.bymyway.com/admin/login?next=/admin','https://team.bymyway.com/admin'])),
-    H('人才用到哪裡','sky','同一批人才資料，拿去協會顧問團、真 AI 線上峰會、AI 百人導師、校友會理監事都能用。',()=>pick(['https://event.bymyway.com/curated/nmda/','https://event.bymyway.com/curated/zhen-ai-summit/','https://event.bymyway.com/curated/real-ai/','https://event.bymyway.com/curated/turnforyou/','https://mentor100.bymyway.com/','https://event.bymyway.com/tut/','https://event.bymyway.com/curated/tut-membership/','https://team.bymyway.com/'])),
+    H('人才用到哪裡','sky','同一批人才資料，拿去協會顧問團、真 AI 線上分會、AI 百人導師、校友會理監事都能用。',()=>pick(['https://event.bymyway.com/curated/nmda/','https://event.bymyway.com/curated/zhen-ai-summit/','https://event.bymyway.com/curated/real-ai/','https://event.bymyway.com/curated/turnforyou/','https://mentor100.bymyway.com/','https://event.bymyway.com/tut/','https://event.bymyway.com/curated/tut-membership/','https://team.bymyway.com/'])),
     H('個人品牌頁','sky','大樹入口「人物・個人品牌」分類的全部個人頁。',()=>cat('people'))]),
   H('大樹小講','work','辦活動的星球：最近的場次直接圍著轉，另外還有互動式教材、活動後台與現場工具、全部課程活動。',()=>[
     ...eventNodes(),talkLight(),
@@ -526,7 +527,7 @@ function select(n){sel=n;document.querySelectorAll('.sel').forEach(x=>x.classLis
   $('cDesc').style.whiteSpace='pre-line';
   if(isHub(n)&&n.flow){const c=k=>n.kids.filter(x=>x.st===k).length;$('cStat').innerHTML=`<span class="st ok">🟢 已自動 ${c('auto')}</span> <span class="st wn">🟡 要您按 ${c('semi')}</span> <span class="st gy">⚪ 還沒接 ${c('todo')}</span>`;}
   else if(isHub(n)){const w=warnCount(n),lc=leafCount(n);$('cStat').innerHTML=`裡面有 ${n.kids.length} 項`+(lc>n.kids.length?`（全部展開共 ${lc} 件）`:'')+'，'+(w?`<span class="st wn">${w} 處黃燈</span>`:'<span class="st ok">全部在跑</span>');}
-  else if(n.step)$('cStat').innerHTML={auto:'<span class="st ok">🟢 已自動</span>',semi:'<span class="st wn">🟡 要您按一下</span>',todo:'<span class="st gy">⚪ 還沒接</span>'}[n.st];
+  else if(n.step)$('cStat').innerHTML={auto:'<span class="st ok">🟢 已自動</span>',semi:'<span class="st wn">🟡 要您按一下</span>',todo:'<span class="st gy">⚪ 還沒接</span>',opt:'<span class="st gy">🔹 選項：您說要調派才做</span>'}[n.st];
   else $('cStat').innerHTML=n.st==='wn'?`<span class="st wn">黃燈</span> ${esc(n.warn||'')}`:(n.u?'<span class="st ok">在跑</span>':'<span class="st ok">在線上</span>');
   const ob=$('cOpen');ob.textContent='';if(n.u){const a=document.createElement('a');a.href=n.u;a.target='_blank';a.rel='noopener';a.textContent='打開「'+short(n.full||n.name)+'」';ob.append(a);}$('cOpenBox').hidden=!n.u;
   // 它也住在（同一個網址出現在好幾顆星球）
