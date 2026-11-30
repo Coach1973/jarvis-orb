@@ -385,9 +385,8 @@ function buildTree(){const T=LIVE.talent||{},st=G?G.stats:{all:0,cats:0};
     H('人才上下架','sky','誰上架、誰下架，都在這幾個後台勾選。',()=>pick(['https://event.bymyway.com/skyteam/admin','https://event.bymyway.com/curation/admin','https://event.bymyway.com/campaign/admin','https://namecard.bymyway.com/team/login?next=/admin/team','https://mentor100.bymyway.com/admin/login?next=/admin','https://team.bymyway.com/admin'])),
     H('人才用到哪裡','sky','同一批人才資料，拿去協會顧問團、真 AI 線上分會、AI 百人導師、校友會理監事都能用。',()=>pick(['https://event.bymyway.com/curated/nmda/','https://event.bymyway.com/curated/zhen-ai-summit/','https://event.bymyway.com/curated/real-ai/','https://event.bymyway.com/curated/turnforyou/','https://mentor100.bymyway.com/','https://event.bymyway.com/tut/','https://event.bymyway.com/curated/tut-membership/','https://team.bymyway.com/'])),
     H('個人品牌頁','sky','大樹入口「人物・個人品牌」分類的全部個人頁。',()=>cat('people'))]),
-  H('大樹小講','work','辦活動的星球：最近的場次直接圍著轉，另外還有互動式教材、活動後台與現場工具、全部課程活動。',()=>[
+  H('大樹小講','work','辦活動的星球：最近的場次直接圍著轉，另外還有活動後台與現場工具、全部課程活動。',()=>[
     ...eventNodes(),talkLight(),
-    H('互動式教材','work','現場上課用的互動網頁；大樹入口有新的會自動加進來。',eduList),
     H('活動後台與現場工具','work','場次管理、活動後台、課程上架、簽到、抽獎、掃描檔、教材後台。',()=>pick(['https://event.bymyway.com/bigtree/','https://event.bymyway.com/admin/sessions','https://event.bymyway.com/admin/login?next=/admin','https://event.bymyway.com/campaign/admin','https://event.bymyway.com/qr/checkin-print.html','https://event.bymyway.com/wheel','https://event.bymyway.com/qr/wheel-print.html','https://event.bymyway.com/slides','https://event.bymyway.com/materials/admin','https://peipei-event.bymyway.com/admin/login?next=/admin'])),
     H('全部課程活動','work','大樹入口「課程・活動」分類的全部網頁。',()=>cat('course'))]),
   H('協會星系','life','您目前經手的協會，每一個都是一顆星球，點進去是它的官網與相關頁面。',()=>[
@@ -412,7 +411,8 @@ function buildTree(){const T=LIVE.talent||{},st=G?G.stats:{all:0,cats:0};
     H('體檢與檢討報告','ai','賈維斯體檢、自我檢測、系統盤查。',()=>ser('jarvis','體檢與檢討報告')),
     H('設備與分工','ai','空間清理、雲端與本機分工、外接 Claude 評估。',()=>ser('jarvis','設備與分工檢討')),
     H('特助養成','ai','特助 21 心法、實踐故事、試金石。',()=>ser('jarvis','特助養成'))]),
-  H('聯動工作流','flow','把一件件 SOP 串成流水線，每一步標出：🟢 已自動、🟡 要您按一下、⚪ 還沒接。灰色虛線的就是下一步要接起來的地方。',flows),
+  H('聯動工作流','flow','把一件件 SOP 串成流水線，每一步標出：🟢 已自動、🟡 要您按一下、⚪ 還沒接。灰色虛線的就是下一步要接起來的地方。另外放互動式教材（牽動活動、報名、人才、後台最多）。',()=>[...flows(),
+    H('互動式教材','flow','現場上課用的互動網頁，牽動活動頁、報名、人才資料、後台；大樹入口有新的會自動加進來。',eduList)]),
   H('大樹入口・全部作品','go',`您的生活足跡與所有 AI 作品：${st.all} 件、${st.cats} 類，照大樹入口的分類排好。`,()=>[
     L('大樹入口','',{u:'https://event.bymyway.com/curated/go/',...goLight()}),
     L('iSmart 開店平台','',{u:'https://www.bymyway.com.tw/',...siteLight('ismart','30 天試行中，等您登入與訂售價。')}),
