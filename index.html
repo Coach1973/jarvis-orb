@@ -336,7 +336,7 @@ function flows(){const T=LIVE.talent||{},ev=LIVE.events||[],noSign=ev.filter(e=>
     return H(name,'flow',desc+`\n${steps.length} 步：已自動 ${a}、要您按一下 ${b}、還沒接 ${c}。`,steps.map((s,i)=>({...s,no:i+1})),{flow:1});};
   return [
   F('活動頁 → 報名 → 大樹小講','設計好活動網頁之後，一路接到報名系統、大樹小講、報名通知。',[
-    S('用 TAVA／MUSE 做活動頁','semi','教練在手機把需求丟給 TAVA，或叫軍師用 MUSE 一行指令做。','https://coach1973.github.io/tava-to-claude/'),
+    S('用 TAVA／MUSE 做活動頁','semi','把需求丟給 TAVA 或 MUSE，貼的都是同一份「綜合指令集」。','https://coach1973.github.io/bigtree-web-guide/'),
     S('上架策展中心','auto','推上 GitHub 就自動上線到 event.bymyway.com，給短網址。'),
     S('收進大樹入口','auto','上架當下自動重建大樹入口並分好類，賈維斯星球也跟著多一顆。','https://event.bymyway.com/curated/go/'),
     S('判斷大樹主講／協辦','auto','後台讀網頁自動判斷大樹教練的角色；主講、同台自動放進大樹小講，協辦只留紀錄。'),
@@ -350,7 +350,7 @@ function flows(){const T=LIVE.talent||{},ev=LIVE.events||[],noSign=ev.filter(e=>
     S('自動接回設計好的網頁','auto','出圖程式自己查到這個網頁在哪，直接把圖換進對應位置、推上線，並檢查線上圖片打得開。'),
     S('上架並給網址','auto','接回之後推上去，自動上線、收進大樹入口。')]),
   F('人才進資料庫 → 到處使用','一個人做好個人品牌頁，就進人才資料庫，之後協會、峰會、導師團都能直接調用。',[
-    S('做個人品牌頁（MUSE）','semi','照個人品牌頁鐵律做，一定要有本人照。','https://coach1973.github.io/tava-to-claude/muse.html'),
+    S('做個人品牌頁（MUSE）','semi','照綜合指令集的個人品牌鐵律做，一定要有本人照。','https://coach1973.github.io/bigtree-web-guide/'),
     S('上架後自動進「未上架人才」','auto',`策展上架當下，像個人頁的自動加進未上架名單。現在未上架 ${T.pending??'—'} 位。`),
     S('教練勾選上架顧問師天團','semi',`在後台勾選就上架。現在已上架 ${T.published??'—'} 位（前段顧問師 ${T.front??'—'} 位）。`,'https://event.bymyway.com/skyteam/admin'),
     S('自動重產邀請函名單','auto','上架或下架之後，邀請函名單自動重做並推上線。','https://event.bymyway.com/curated/team-invite-muse/'),
@@ -378,7 +378,7 @@ function buildTree(){const T=LIVE.talent||{},st=G?G.stats:{all:0,cats:0};
     H('BNI 全部作品','bni','大樹入口「BNI 商務團隊」分類的全部網頁。',()=>cat('bni'))]),
   H('人才資料庫','sky',`主力戰線：顧問師天團已上架 ${T.published??'—'} 位、未上架 ${T.pending??'—'} 位。做網頁的工具、上下架後台、人才調到哪裡用，都在這裡。`,[
     H('顧問師天團','sky','人才軍火庫首頁照片牆、未上架人才、AI 客服統計、團隊邀請函、為你轉身。',()=>pick(['https://event.bymyway.com/curated/skyteam/','https://event.bymyway.com/skyteam/admin','https://event.bymyway.com/concierge/admin?site=skyteam','https://event.bymyway.com/curated/team-invite-muse/','https://event.bymyway.com/curated/turnforyou/'])),
-    H('做網頁：TAVA × MUSE','sky','手機丟給 TAVA、MUSE 一行指令、網頁一鍵導入、生圖／出圖／策展一鍵注入、綜合指令集。',()=>uniq([...pick(['https://www.tava-ai.com/chat','https://muse.ai/','https://coach1973.github.io/bigtree-web-guide/']),...ser('team','網頁製作神器'),...pick(['https://coach1973.github.io/ai-go/biz-web-inject.html','https://coach1973.github.io/ai-go/curation-inject.html','https://coach1973.github.io/course-signup-playbook/'])])),
+    H('做網頁：TAVA × MUSE','sky','只要一份：綜合指令集。貼給 TAVA 或 MUSE 都是它。',()=>pick(['https://coach1973.github.io/bigtree-web-guide/','https://www.tava-ai.com/chat','https://muse.ai/'])),
     H('人才上下架','sky','誰上架、誰下架，都在這幾個後台勾選。',()=>pick(['https://event.bymyway.com/skyteam/admin','https://event.bymyway.com/curation/admin','https://event.bymyway.com/campaign/admin','https://namecard.bymyway.com/team/login?next=/admin/team','https://mentor100.bymyway.com/admin/login?next=/admin','https://team.bymyway.com/admin'])),
     H('人才用到哪裡','sky','同一批人才資料，拿去協會顧問團、真 AI 線上峰會、AI 百人導師、校友會理監事都能用。',()=>pick(['https://event.bymyway.com/curated/nmda/','https://event.bymyway.com/curated/zhen-ai-summit/','https://event.bymyway.com/curated/real-ai/','https://event.bymyway.com/curated/turnforyou/','https://mentor100.bymyway.com/','https://event.bymyway.com/tut/','https://event.bymyway.com/curated/tut-membership/','https://team.bymyway.com/'])),
     H('個人品牌頁','sky','大樹入口「人物・個人品牌」分類的全部個人頁。',()=>cat('people'))]),
