@@ -87,6 +87,7 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em;pointer-e
 #crumb{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:min(760px,calc(100vw - 32px))}
 #crumb button{background:#0b1f28;border:1px solid var(--line);border-radius:999px;padding:4px 14px;cursor:pointer;font-size:20px}
 #crumb button:last-child{border-color:currentColor;font-weight:700}
+#crumb a.web{background:#0b1f28;border:2px solid currentColor;border-radius:999px;padding:4px 14px;font-size:20px;font-weight:700;text-decoration:none;margin-left:6px}
 #crumb i{color:var(--dim);font-style:normal}
 #pager{display:flex;gap:8px;align-items:center}
 #pager span{font-family:var(--mono);color:var(--dim)}
@@ -172,7 +173,8 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em;pointer-e
   #ctl{bottom:auto;top:calc(158px + env(safe-area-inset-top,0px));left:14px}
   #ctl .btn{padding:6px 10px}
   #hint,#legend{display:none}
-  #crumb{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  #crumb{bottom:calc(10px + env(safe-area-inset-bottom,0px));flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;max-width:calc(100vw - 28px);scrollbar-width:none}
+  #crumb button,#crumb a.web{white-space:nowrap;flex:none}
   #crumb button{font-size:20px;padding:3px 10px}
   #ctl .btn{font-size:20px;padding:5px 9px}#ctl .row{gap:6px}.lt{display:none}#pager span{font-size:20px}
   #card{max-height:27vh}
@@ -365,7 +367,7 @@ function flows(){const T=LIVE.talent||{},ev=LIVE.events||[],noSign=ev.filter(e=>
     S('開完寫回紀錄','semi','開成功的同一輪，軍師把紀錄寫回培訓資料庫。','https://coach1973.github.io/BNI-Training/')])];}
 
 function buildTree(){const T=LIVE.talent||{},st=G?G.stats:{all:0,cats:0};
-  const assoc=(name,re,desc)=>H(name,'life',desc,()=>q(re));
+  const assoc=(name,re,desc,u)=>H(name,'life',desc,()=>q(re),{u});
   const bot=(name,desc)=>L(name,desc,{say:`「${name.replace(/（.*/,'')}今天有沒有卡住？」`});
   return H('大樹教練','core','您經手的每一件事，分成八顆星球圍著您轉。點任何一顆，它會飛到中間，裡面的項目圍著它轉；再點中間那顆就回上一層。',[
   H('BNI 星系','bni','您的事業本體：每天看的戰情、信用証與開發票等後台、各分會網站、培訓教材、團隊計畫。',[
@@ -387,11 +389,11 @@ function buildTree(){const T=LIVE.talent||{},st=G?G.stats:{all:0,cats:0};
     H('活動後台與現場工具','work','場次管理、活動後台、課程上架、簽到、抽獎、掃描檔、教材後台。',()=>pick(['https://event.bymyway.com/bigtree/','https://event.bymyway.com/admin/sessions','https://event.bymyway.com/admin/login?next=/admin','https://event.bymyway.com/campaign/admin','https://event.bymyway.com/qr/checkin-print.html','https://event.bymyway.com/wheel','https://event.bymyway.com/qr/wheel-print.html','https://event.bymyway.com/slides','https://event.bymyway.com/materials/admin','https://peipei-event.bymyway.com/admin/login?next=/admin'])),
     H('全部課程活動','work','大樹入口「課程・活動」分類的全部網頁。',()=>cat('course'))]),
   H('協會星系','life','您目前經手的協會，每一個都是一顆星球，點進去是它的官網與相關頁面。',()=>[
-    assoc('台灣形象設計發展協會',/形象設計|tidda/i,'官網、理監事名冊、協會活動。'),
-    assoc('中華新媒體影音發展協會',/新媒體|nmda/i,'NMDA 官網、會員資料、啟動大會、線上分享會、顧問團。'),
-    assoc('中華網紅協會',/網紅協會|cica|ema1017|鄭儷絲/i,'CICA 官網、零基礎學 AI 課、創會理事長。'),
-    assoc('全球健康發展協會',/全球健康|global-health/i,'協會官網。'),
-    assoc('中華身心平衡推廣協會',/身心平衡|mbba/i,'協會官網。'),
+    assoc('台灣形象設計發展協會',/形象設計|tidda/i,'官網、理監事名冊、協會活動。','https://event.bymyway.com/curated/tidda/'),
+    assoc('中華新媒體影音發展協會',/新媒體|nmda/i,'NMDA 官網、會員資料、啟動大會、線上分享會、顧問團。','https://event.bymyway.com/curated/nmda/'),
+    assoc('中華網紅協會',/網紅協會|cica|ema1017|鄭儷絲/i,'CICA 官網、零基礎學 AI 課、創會理事長。','https://event.bymyway.com/cica/'),
+    assoc('全球健康發展協會',/全球健康|global-health/i,'協會官網。','https://event.bymyway.com/curated/global-health/'),
+    assoc('中華身心平衡推廣協會',/身心平衡|mbba/i,'協會官網。','https://event.bymyway.com/curated/mbba/'),
     assoc('南應大校友會',/南應|\/tut[-/]|tut-/i,'召集令、贊助與榮譽會員、理監事、會員大會、校友之歌。'),
     ...pick(['https://event.bymyway.com/associations/','https://coach1973.github.io/association-site-playbook/'])]),
   H('結繩領導學','rpl','主站、傘繩 DIY、線上課程、結繩戰報。',()=>uniq([
@@ -417,7 +419,9 @@ function buildTree(){const T=LIVE.talent||{},st=G?G.stats:{all:0,cats:0};
 
 /* 把樹展開、編號、記下每個網址住在哪幾個地方（關聯用） */
 let ROOT,ALL=[],BYID={},WHERE={};
-function finalize(n,parent,i){n.parent=parent;n.id=parent?parent.id+'.'+i:'r';n.g=n.g||(parent&&parent.g)||'go';
+/* 教練 11/30：每顆有自己網頁的星球都要點得到網頁（底下路徑列的🌐、資訊卡的打開鈕、搜尋結果） */
+const HUB_URL={'BNI 星系':'https://chapters.bymyway.com/','人才資料庫':'https://event.bymyway.com/curated/skyteam/','顧問師天團':'https://event.bymyway.com/curated/skyteam/','大樹小講':'https://event.bymyway.com/bigtree/','協會星系':'https://event.bymyway.com/associations/','結繩領導學':'https://event.bymyway.com/curated/rpl-leadership/','大樹入口・全部作品':'https://event.bymyway.com/curated/go/','南應大校友會':'https://event.bymyway.com/tut/'};
+function finalize(n,parent,i){if(n.kids&&!n.u&&HUB_URL[n.name])n.u=HUB_URL[n.name];n.parent=parent;n.id=parent?parent.id+'.'+i:'r';n.g=n.g||(parent&&parent.g)||'go';
   if(typeof n.kids==='function'){try{n.kids=n.kids();}catch(e){n.kids=[];}}
   if(Array.isArray(n.kids)){n.kids=n.kids.filter(Boolean).map(k=>({...k}));
     const cnt={};n.kids.forEach(k=>cnt[k.name]=(cnt[k.name]||0)+1);   // 同一層撞名（例：兩個「邀約是一種超能力」）→ 多帶一段標題分得出來
@@ -479,7 +483,14 @@ function build(){PAGE=(W>900?W-470:W)<820?12:18;sky.textContent='';view=[];cente
   $('up').hidden=!cur.parent;$('legend').hidden=!(cur.flow||(cur.kids||[]).some(k=>k.flow));
   crumbs();if(!reduce)rot=cur.flow?0:rot;}
 function crumbs(){const box=$('crumb');box.textContent='';pathOf(cur).forEach((n,i,a)=>{if(i){const s=document.createElement('i');s.textContent='›';box.append(s);}
-  const b=document.createElement('button');b.type='button';b.textContent=n.name;b.style.color=C[n.g];b.addEventListener('click',()=>{userAct();go(n);});box.append(b);});}
+  const b=document.createElement('button');b.type='button';const last=i===a.length-1;b.textContent=n.name;b.style.color=C[n.g];
+  if(last&&n.u)b.title='打開「'+n.name+'」網頁';b.addEventListener('click',()=>{userAct();if(last&&n.u)window.open(n.u,'_blank','noopener');else go(n);});box.append(b);});
+  if(cur.u){const w=document.createElement('a');w.className='web';w.href=cur.u;w.target='_blank';w.rel='noopener';w.textContent='🌐 開網頁';w.title='打開「'+cur.name+'」網頁';w.style.color=C[cur.g];box.append(w);}fitCrumb();}
+/* 路徑列不能壓到左下控制面板：壓到就往右挪，太長就換行往上長 */
+function fitCrumb(){const box=$('crumb');box.scrollLeft=box.scrollWidth;box.style.left='';box.style.transform='';box.style.maxWidth='';const ctl=document.getElementById('ctl');if(!ctl)return;
+  const a=box.getBoundingClientRect(),b=ctl.getBoundingClientRect();if(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top)return;
+  const left=b.right+12;box.style.left=left+'px';box.style.transform='none';box.style.maxWidth=(innerWidth-left-16)+'px';}
+addEventListener('resize',()=>fitCrumb());
 
 function go(n,opt={}){if(!n)return;if(!isHub(n)){reveal(n);return;}if(n===cur&&!opt.page&&opt.page!==0){if(opt.sel)select(opt.sel);return;}
   const doIt=()=>{cur=n;page=opt.page||0;build();p=0;pTarget=1;select(opt.sel||cur);hitId=opt.hit||null;
@@ -550,13 +561,14 @@ let hits=[],hi=-1;
 function search(s){s=s.trim().toLowerCase();const box=$('res');if(!s){box.hidden=true;return;}
   const terms=s.split(/\s+/);const seen=new Set();hits=[];
   for(const n of ALL){if(n===ROOT)continue;const t=((n.full||n.name)+' '+(n.desc||'')+' '+(n.u||'')+' '+pathText(n)).toLowerCase();
-    if(terms.every(w=>t.includes(w))){const k=n.u||n.id;if(seen.has(k))continue;seen.add(k);
+    if(terms.every(w=>t.includes(w))){const k=isHub(n)?n.id:(n.u||n.id);if(seen.has(k))continue;seen.add(k);
       const nm=(n.full||n.name).toLowerCase();hits.push([(nm.includes(terms[0])?0:1)+(isHub(n)?-.5:0),n]);}}
-  hits=hits.sort((a,b)=>a[0]-b[0]).slice(0,40).map(a=>a[1]);hi=-1;box.textContent='';
+  hits=hits.sort((a,b)=>a[0]-b[0]).slice(0,40).map(a=>a[1]);
+  hits=hits.flatMap(n=>isHub(n)&&n.u?[{web:1,name:n.name,u:n.u,g:n.g,src:n},n]:[n]);hi=-1;box.textContent='';
   if(!hits.length){const d=document.createElement('div');d.className='none';d.textContent='找不到，換個字試試';box.append(d);}
-  hits.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`${isHub(n)?'🪐 ':''}${esc(short(n.full||n.name))}<small>${esc(pathText(n))}</small>`;
+  hits.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=n.web?`🌐 打開「${esc(n.name)}」網頁<small>${esc(n.u.replace(/^https?:\/\//,''))}</small>`:`${isHub(n)?'🪐 ':''}${esc(short(n.full||n.name))}<small>${esc(pathText(n))}</small>`;
     b.addEventListener('click',()=>pickHit(i));box.append(b);});box.hidden=false;}
-function pickHit(i){const n=hits[i];if(!n)return;$('res').hidden=true;$('q').blur();userAct();if(isHub(n))go(n);else reveal(n);}
+function pickHit(i){const n=hits[i];if(!n)return;$('res').hidden=true;$('q').blur();userAct();if(n.web){window.open(n.u,'_blank','noopener');go(n.src);return;}if(isHub(n))go(n);else reveal(n);}
 $('q').addEventListener('input',e=>search(e.target.value));
 $('q').addEventListener('focus',e=>{if(e.target.value)search(e.target.value);});
 $('q').addEventListener('keydown',e=>{const bs=[...$('res').querySelectorAll('button')];
