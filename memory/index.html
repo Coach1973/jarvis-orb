@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>軍師記憶星球</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* 版面：賈維斯星球的姊妹頁。滿版 3D 記憶星雲，左上標題＋切換鈕＋分類，右上搜尋，底部說明卡。沿用賈維斯星球的配色與字體，只做深色 */
+:root{
+  --bg:#05090f; --panel:rgba(10,20,30,.92); --line:#22394b; --fg:#e8f0f5; --dim:#9cb2c1;
+  --ai:#5fd4e6; --work:#7fe0a8; --warn:#f0c062;
+  --feedback:#ff7a6b; --reference:#5fd4e6; --project:#f0c062; --user:#c4a0ff;
+  --body:"Noto Sans TC","PingFang TC","Heiti TC",sans-serif; --mono:"JetBrains Mono","SF Mono",Menlo,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;overflow:hidden}
+button,input{font:inherit;color:inherit}
+#globe{position:fixed;inset:0}
+.hud{position:fixed;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px)}
+header{position:fixed;z-index:6;top:calc(16px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px;max-width:min(460px,calc(100vw - 32px))}
+h1{margin:0;font-size:30px;font-weight:900;letter-spacing:.04em}
+.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--dim)}
+.stats b{font-family:var(--mono);font-size:24px;font-variant-numeric:tabular-nums;color:var(--ai)}
+/* 兩顆星球切換鈕（賈維斯星球那頁有同一顆） */
+.orbsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--panel);padding:3px;gap:2px;width:max-content;max-width:100%}
+.orbsw a{padding:6px 14px;border-radius:999px;font-size:15px;color:var(--dim);text-decoration:none;white-space:nowrap}
+.orbsw a[aria-current="page"]{background:var(--ai);color:#04121a;font-weight:700}
+.orbsw a:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:15px}
+.legend button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
+.legend button:focus-visible{outline:2px solid var(--ai)}
+.legend button[aria-pressed="false"]{opacity:.35}
+.dot{width:10px;height:10px;border-radius:50%}
+#find{top:calc(16px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));padding:8px 12px}
+#q{background:transparent;border:0;color:var(--fg);font-size:16px;width:min(240px,40vw);outline:none}
+#q::placeholder{color:var(--dim)}
+#card{bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));padding:14px 18px;font-size:16px;line-height:1.6}
+#card .k{font-family:var(--mono);font-size:14px;color:var(--dim)}
+#card a{color:var(--ai)}
+@media (max-width:640px){h1{font-size:24px}#find{top:auto;bottom:calc(150px + env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left,0px));right:auto}}
+</style>
+</head>
+<body>
+<div id="globe"></div>
+
+<header>
+  <h1>軍師記憶星球</h1>
+  <nav class="orbsw" aria-label="切換星球">
+    <a href="../">賈維斯星球</a>
+    <a href="./" aria-current="page">軍師記憶星球</a>
+  </nav>
+  <div class="stats"><div><b id="nN">0</b>篇記憶</div><div><b id="nL">0</b>條連結</div></div>
+  <div class="legend" id="legend"></div>
+</header>
+
+<label class="hud" id="find" for="q"><input id="q" type="search" placeholder="搜尋：SSD、Muse、守則…（按 Enter）"></label>
+
+<section class="hud" id="card" aria-live="polite">
+  <div class="k" id="cardKind">讀取中</div>
+  <div id="cardText">正在讀軍師的記憶庫…</div>
+</section>
+
+<script src="https://unpkg.com/3d-force-graph@1.73.4/dist/3d-force-graph.min.js"></script>
+<script>
+const KIND={feedback:'教練糾正',reference:'查到的知識',project:'進行中專案',user:'關於教練'};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+const COLOR=Object.fromEntries(Object.keys(KIND).map(k=>[k,css(k)]));
+const shown=new Set(Object.keys(KIND));
+const $=id=>document.getElementById(id);
+let data,G,hit=null,idx={};
+const say=(k,t,html)=>{$('cardKind').textContent=k;html?($('cardText').innerHTML=t):($('cardText').textContent=t)};
+
+fetch('/api/jarvis/memory-graph',{credentials:'same-origin'}).then(async r=>{
+  if(r.status===401){say('需要登入','記憶是內部資料，要先在賈維斯星球登入。<a href="../">回賈維斯星球登入</a>，再按上面的「軍師記憶星球」切回來。',true);return}
+  const d=await r.json();if(!d.ok)throw new Error(d.error||'讀取失敗');draw(d);
+}).catch(e=>say('讀不到資料','記憶庫暫時讀不到（'+e.message+'），稍後重新整理。'));
+
+function draw(d){
+  data=d;d.nodes.forEach(n=>idx[n.id]=n);
+  $('nN').textContent=d.nodes.length.toLocaleString();$('nL').textContent=d.links.length.toLocaleString();
+  const cnt={};d.nodes.forEach(n=>cnt[n.g]=(cnt[n.g]||0)+1);
+  Object.keys(KIND).forEach(k=>{
+    const b=document.createElement('button');b.setAttribute('aria-pressed','true');
+    b.innerHTML=`<span class="dot" style="background:${COLOR[k]}"></span>${KIND[k]} ${cnt[k]||0}`;
+    b.onclick=()=>{shown.has(k)?shown.delete(k):shown.add(k);b.setAttribute('aria-pressed',shown.has(k));refresh()};
+    $('legend').appendChild(b);
+  });
+  say('怎麼看','每顆星是軍師記下的一篇記憶，兩篇互相提到就連一條線。拖曳旋轉、滾輪或兩指縮放；點一顆星看它在講什麼。越大顆＝連到越多其他記憶。');
+  const el=$('globe'),gid=x=>typeof x==='object'?x.id:x;
+  G=ForceGraph3D()(el).backgroundColor(css('bg')).graphData(d)
+    .nodeLabel(n=>`<div style="font:14px var(--body);max-width:260px">${n.t.replace(/</g,'&lt;')}</div>`)
+    .nodeColor(n=>hit&&!hit.has(n.id)?'rgba(110,125,140,.22)':COLOR[n.g])
+    .nodeVal(n=>1+n.v*1.6).nodeOpacity(.92)
+    .nodeVisibility(n=>shown.has(n.g))
+    .linkVisibility(l=>shown.has(idx[gid(l.source)].g)&&shown.has(idx[gid(l.target)].g))
+    .linkColor(()=> 'rgba(150,200,230,.35)').linkOpacity(.35)
+    .linkDirectionalParticles(l=>hit&&hit.has(gid(l.source))&&hit.has(gid(l.target))?3:0).linkDirectionalParticleWidth(1.6)
+    .onNodeClick(focus);
+  const fit=()=>G.width(el.clientWidth).height(el.clientHeight);fit();addEventListener('resize',fit);
+  let a=0;const R=900,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const spin=setInterval(()=>{if(reduce||document.hidden)return;a+=.0025;G.cameraPosition({x:R*Math.sin(a),z:R*Math.cos(a)})},30);
+  el.addEventListener('pointerdown',()=>clearInterval(spin),{once:true});
+}
+function refresh(){if(G)G.nodeVisibility(G.nodeVisibility()).linkVisibility(G.linkVisibility()).nodeColor(G.nodeColor()).linkDirectionalParticles(G.linkDirectionalParticles())}
+function focus(n){
+  const nb=new Set([n.id]);data.links.forEach(l=>{if(l.source.id===n.id)nb.add(l.target.id);if(l.target.id===n.id)nb.add(l.source.id)});
+  hit=nb;refresh();
+  const r=1+90/(Math.hypot(n.x,n.y,n.z)||1);
+  G.cameraPosition({x:n.x*r,y:n.y*r,z:n.z*r},n,1400);
+  say(`${KIND[n.g]}${n.d?' · '+n.d:''} · 連到 ${n.v} 篇`,n.t);
+}
+$('q').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!data)return;const q=e.target.value.trim().toLowerCase();
+  if(!q){hit=null;refresh();return}
+  const m=data.nodes.filter(n=>(n.t+n.id).toLowerCase().includes(q));
+  if(!m.length){say('搜尋',`找不到「${e.target.value}」`);return}
+  hit=new Set(m.map(n=>n.id));refresh();
+  say(`搜尋「${e.target.value}」`,`亮起 ${m.length} 篇，其他變暗。點任一顆看內容；清空搜尋框再按 Enter 回到全部。`);
+});
+</script>
+</body>
+</html>

@@ -59,6 +59,11 @@ button,input{font:inherit;color:inherit}
 
 header{position:fixed;z-index:6;top:env(safe-area-inset-top,0px);left:0;padding:16px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px;max-width:min(560px,100vw);pointer-events:none}
 header>*{pointer-events:auto}
+/* 兩顆星球切換鈕（2026-12-01 教練：賈維斯星球⇄軍師記憶星球） */
+.orbsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--panel);padding:3px;gap:2px;width:max-content;max-width:100%}
+.orbsw a{padding:6px 14px;border-radius:999px;font-size:15px;color:var(--dim);text-decoration:none;white-space:nowrap}
+.orbsw a[aria-current="page"]{background:var(--ai);color:#04121a;font-weight:700}
+.orbsw a:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
 header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em;pointer-events:none}
 @media (min-width:901px){header{flex-direction:row;flex-wrap:wrap;align-items:center;max-width:calc(100vw - 480px);column-gap:22px}header h1{font-size:30px}#find{width:min(420px,100%)}#dash{width:auto}}
 .stats{display:flex;gap:18px;flex-wrap:wrap;pointer-events:none}
@@ -209,6 +214,7 @@ header h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.04em;pointer-e
 
 <header>
   <h1>賈維斯星球</h1>
+  <nav class="orbsw" aria-label="切換星球"><a href="./" aria-current="page">賈維斯星球</a><a href="memory/">軍師記憶星球</a></nav>
   <div class="stats">
     <div><b id="nPl" style="color:var(--work)">0</b>顆星球</div>
     <div><b id="nIt" style="color:var(--ai)">0</b>件作品</div>
