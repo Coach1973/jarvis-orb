@@ -43,6 +43,22 @@ h1{margin:0;font-size:30px;font-weight:900;letter-spacing:.04em}
 #card .k{font-family:var(--mono);font-size:14px;color:var(--dim)}
 #card a{color:var(--ai)}
 @media (max-width:640px){h1{font-size:24px}#find{top:auto;bottom:calc(150px + env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left,0px));right:auto}}
+/* 閱讀面板（12/01 教練：點星要看得到整篇、要能回上一步） */
+#reader{top:calc(16px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(460px,calc(100vw - 32px));display:flex;flex-direction:column;z-index:7}
+#reader .bar{display:flex;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+#reader .bar button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:15px;color:var(--fg)}
+#reader .bar button:hover,#reader .bar button:focus-visible{border-color:var(--ai);color:var(--ai)}
+#reader .bar button:disabled{opacity:.35;cursor:default}
+#reader .scroll{overflow:auto;padding:14px 18px 20px;line-height:1.75;font-size:16px}
+#reader .k{font-family:var(--mono);font-size:14px;color:var(--dim)}
+#reader h2{font-size:19px;margin:6px 0 12px;line-height:1.5}
+#reader .body{white-space:pre-wrap;word-break:break-word}
+#reader .body a,#reader .rel button{color:var(--ai);cursor:pointer}
+#reader .rel{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+#reader .rel h3{font-size:15px;color:var(--dim);margin:0 0 8px;font-weight:500}
+#reader .rel button{all:unset;display:block;cursor:pointer;padding:7px 0;color:var(--ai);border-bottom:1px dashed var(--line)}
+#reader .rel button:focus-visible{outline:2px solid var(--ai)}
+@media (max-width:640px){#reader{top:auto;height:62vh;left:max(16px,env(safe-area-inset-left,0px))}}
 </style>
 </head>
 <body>
@@ -63,6 +79,12 @@ h1{margin:0;font-size:30px;font-weight:900;letter-spacing:.04em}
 <section class="hud" id="card" aria-live="polite" data-pf-small-ok>
   <div class="k" id="cardKind">讀取中</div>
   <div id="cardText">正在讀軍師的記憶庫…</div>
+</section>
+
+<section class="hud" id="reader" hidden aria-live="polite" data-pf-small-ok>
+  <div class="bar"><button id="back" type="button">◀ 上一篇</button><button id="home" type="button">回到全部</button></div>
+  <div class="scroll" id="rscroll"><div class="k" id="rKind"></div><h2 id="rTitle"></h2><div class="body" id="rBody"></div>
+  <div class="rel" id="rRel"><h3>跟這篇有關的記憶</h3><div id="rRelList"></div></div></div>
 </section>
 
 <script src="https://unpkg.com/3d-force-graph@1.73.4/dist/3d-force-graph.min.js"></script>
@@ -90,7 +112,7 @@ function draw(d){
     b.onclick=()=>{shown.has(k)?shown.delete(k):shown.add(k);b.setAttribute('aria-pressed',shown.has(k));refresh()};
     $('legend').appendChild(b);
   });
-  say('怎麼看','每顆星是軍師記下的一篇記憶，兩篇互相提到就連一條線。拖曳旋轉、滾輪或兩指縮放；點一顆星看它在講什麼。越大顆＝連到越多其他記憶。');
+  say('怎麼看','每顆星是軍師記下的一篇記憶，兩篇互相提到就連一條線。拖曳旋轉、滾輪或兩指縮放；點一顆星，右邊會打開整篇內容，還能一篇篇往下翻、按「回到全部」回來。越大顆＝連到越多其他記憶。');
   const el=$('globe'),gid=x=>typeof x==='object'?x.id:x;
   G=ForceGraph3D()(el).backgroundColor(css('bg')).graphData(d)
     .nodeLabel(n=>`<div style="font:14px var(--body);max-width:260px">${n.t.replace(/</g,'&lt;')}</div>`)
@@ -100,20 +122,36 @@ function draw(d){
     .linkVisibility(l=>shown.has(idx[gid(l.source)].g)&&shown.has(idx[gid(l.target)].g))
     .linkColor(()=> 'rgba(150,200,230,.35)').linkOpacity(.35)
     .linkDirectionalParticles(l=>hit&&hit.has(gid(l.source))&&hit.has(gid(l.target))?3:0).linkDirectionalParticleWidth(1.6)
-    .onNodeClick(focus);
+    .onNodeClick(n=>focus(n));
   const fit=()=>G.width(el.clientWidth).height(el.clientHeight);fit();addEventListener('resize',fit);
   let a=0;const R=900,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const spin=setInterval(()=>{if(reduce||document.hidden)return;a+=.0025;G.cameraPosition({x:R*Math.sin(a),z:R*Math.cos(a)})},30);
   el.addEventListener('pointerdown',()=>clearInterval(spin),{once:true});
 }
 function refresh(){if(G)G.nodeVisibility(G.nodeVisibility()).linkVisibility(G.linkVisibility()).nodeColor(G.nodeColor()).linkDirectionalParticles(G.linkDirectionalParticles())}
-function focus(n){
-  const nb=new Set([n.id]);data.links.forEach(l=>{if(l.source.id===n.id)nb.add(l.target.id);if(l.target.id===n.id)nb.add(l.source.id)});
-  hit=nb;refresh();
+const trail=[];let cur=null;
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function neighbors(id){const nb=new Set([id]);data.links.forEach(l=>{if(l.source.id===id)nb.add(l.target.id);if(l.target.id===id)nb.add(l.source.id)});return nb}
+function focus(n,fromBack){
+  if(!fromBack&&cur&&cur!==n.id)trail.push(cur);cur=n.id;
+  const nb=neighbors(n.id);hit=nb;refresh();
   const r=1+90/(Math.hypot(n.x,n.y,n.z)||1);
   G.cameraPosition({x:n.x*r,y:n.y*r,z:n.z*r},n,1400);
-  say(`${KIND[n.g]}${n.d?' · '+n.d:''} · 連到 ${n.v} 篇`,n.t);
+  $('card').hidden=true;$('reader').hidden=false;$('back').disabled=!trail.length;
+  $('rKind').textContent=`${KIND[n.g]}${n.d?' · '+n.d:''} · 連到 ${n.v} 篇`;
+  $('rTitle').textContent=n.t;$('rBody').textContent='讀取中…';$('rscroll').scrollTop=0;
+  const rel=[...nb].filter(x=>x!==n.id).map(x=>idx[x]).filter(Boolean);
+  $('rRel').hidden=!rel.length;$('rRelList').innerHTML='';
+  rel.forEach(m=>{const b=document.createElement('button');b.type='button';b.textContent=m.t;b.onclick=()=>focus(m);$('rRelList').appendChild(b)});
+  fetch('/api/jarvis/memory/'+encodeURIComponent(n.id),{credentials:'same-origin'}).then(r=>r.json()).then(d=>{
+    if(cur!==n.id)return;
+    if(!d.ok){$('rBody').textContent='這篇讀不到（'+(d.error||'')+'）';return}
+    $('rBody').innerHTML=esc(d.body).replace(/\[\[([^\]|#]+)\]\]/g,(m,x)=>{const t=data.nodes.find(k=>k.id===x.trim()||k.id.startsWith(x.trim()));return t?`<a data-id="${esc(t.id)}">${esc(t.t)}</a>`:esc(x)});
+  }).catch(()=>{if(cur===n.id)$('rBody').textContent='這篇暫時讀不到，稍後再點一次。'});
 }
+$('rBody').addEventListener('click',e=>{const a=e.target.closest('a[data-id]');if(a&&idx[a.dataset.id])focus(idx[a.dataset.id])});
+$('back').onclick=()=>{const id=trail.pop();if(id&&idx[id])focus(idx[id],true)};
+$('home').onclick=()=>{trail.length=0;cur=null;hit=null;refresh();$('reader').hidden=true;$('card').hidden=false;G.cameraPosition({x:0,y:0,z:900},{x:0,y:0,z:0},1200)};
 $('q').addEventListener('keydown',e=>{
   if(e.key!=='Enter'||!data)return;const q=e.target.value.trim().toLowerCase();
   if(!q){hit=null;refresh();return}
