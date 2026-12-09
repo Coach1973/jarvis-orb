@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>賈維斯星球 3D 版</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* 太空控制室：中央 3D 星球，右側（手機為下方）說明卡。2026-12-09 從 Claude 原型搬上 event，每顆星接上真網址 */
+:root{--bg:#05090f;--panel:rgba(12,22,32,.94);--line:#1f3546;--fg:#e4eef4;--dim:#8ea6b6;--core:#ffd36b;--ai:#5fd4e6;--work:#7fe0a8;--life:#f2a3c9;--warn:#f0c062;
+  --body:"Noto Sans TC","PingFang TC","Heiti TC",sans-serif;--mono:"JetBrains Mono","SF Mono",Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:18px;overflow:hidden;line-break:strict}
+#stage{position:fixed;inset:0}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;transform:translate(-50%,-150%);white-space:nowrap;font-size:14px;color:var(--fg);text-shadow:0 0 6px #000,0 0 3px #000;opacity:.9}
+.lb.hub{font-size:17px;font-weight:700}.lb.core{font-size:20px;font-weight:700;color:var(--core)}.lb.url::after{content:" ↗";color:var(--ai)}
+header{position:fixed;top:env(safe-area-inset-top,0px);left:0;padding:16px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:8px;max-width:min(520px,calc(100vw - 400px))}
+header h1{margin:0;font-size:26px}header p{margin:0;color:var(--dim);font-size:15px}
+.orbsw{display:flex;gap:6px;flex-wrap:wrap}
+.orbsw a{font-size:14px;color:var(--dim);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:rgba(10,20,30,.8)}
+.orbsw a[aria-current]{color:var(--core);border-color:var(--core)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;color:var(--dim)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+#find{position:relative}
+#q{width:100%;font:inherit;font-size:16px;padding:9px 14px;border-radius:10px;border:1px solid #2a6070;background:#0a1520;color:var(--fg)}
+#res{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--panel);border:1px solid var(--line);border-radius:10px;max-height:50vh;overflow:auto;z-index:20}
+#res a,#res button{display:block;width:100%;text-align:left;font:inherit;font-size:15px;color:var(--fg);text-decoration:none;background:none;border:0;border-bottom:1px solid #12222e;padding:9px 12px;cursor:pointer}
+#res a:hover,#res button:hover{background:#123440}
+#res small{display:block;color:var(--dim);font-size:13px}
+#card{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));width:min(360px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;backdrop-filter:blur(6px)}
+#card h2{margin:0;font-size:22px}#card p{margin:0}
+#card .tag{font-family:var(--mono);font-size:13px;color:var(--dim);letter-spacing:.08em}
+#card .say{background:#0a1520;border:1px dashed var(--line);border-radius:8px;padding:10px 12px;font-size:16px}
+#open{display:block;text-align:center;font-size:18px;font-weight:700;text-decoration:none;color:#05090f;background:var(--ai);border-radius:10px;padding:12px 14px}
+#open[hidden]{display:none}
+#card button{font:inherit;font-size:15px;background:#123440;color:var(--ai);border:1px solid #2a6070;border-radius:8px;padding:8px 12px;cursor:pointer;align-self:flex-start}
+.hint{font-size:14px;color:var(--dim)}
+.st{display:inline-block;font-size:14px;font-weight:700;padding:0 10px;border-radius:999px}.ok{background:#143327;color:#5fd39a}.wn{background:#3a2e16;color:var(--warn)}
+footer{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));color:var(--dim);font-size:13px;pointer-events:none}
+@media (max-width:900px){header{max-width:none;right:0}#card{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:14px 16px;gap:8px}#card .say,#copy,.hint{display:none}header h1{font-size:21px}header p,.legend{display:none}.lb{font-size:12px}footer{display:none}}
+</style></head><body>
+<div id="stage"></div><div id="labels"></div>
+<header>
+  <h1>賈維斯星球 3D 版</h1>
+  <nav class="orbsw" aria-label="切換星球"><a href="../">Mac 版</a><a href="../../jarvis-planet/">Muse 版</a><a href="./" aria-current="page">3D 版</a><a href="../memory/">記憶星球</a></nav>
+  <div id="find"><input id="q" type="search" placeholder="找網站：打名字，例如 真誠、傘繩、校友會" autocomplete="off" aria-label="搜尋網站"><div id="res" hidden></div></div>
+  <p>拖曳轉動。點一顆星看說明，按「打開網站」或再點一次同一顆星就進去。</p>
+  <div class="legend"><span><i style="background:var(--ai)"></i>AI 團隊</span><span><i style="background:var(--work)"></i>工作系統</span><span><i style="background:var(--life)"></i>人脈與生活</span><span><i style="background:var(--warn)"></i>黃燈要補</span></div>
+</header>
+<aside id="card" aria-live="polite">
+  <span class="tag" id="cTag">CORE</span>
+  <h2 id="cName">大樹教練</h2>
+  <p id="cDesc"></p>
+  <div id="cStat"></div>
+  <a id="open" href="#" target="_blank" rel="noopener" hidden>打開網站 ↗</a>
+  <div class="say" id="cSay"></div>
+  <button id="copy" type="button">複製這句話</button>
+</aside>
+<footer>名字後面有 ↗ 的星，點了就能進網站・搜尋涵蓋大樹入口全部作品</footer>
+<script src="https://unpkg.com/3d-force-graph@1.73.3/dist/3d-force-graph.min.js"></script>
+<script>
+const C={core:'#ffd36b',ai:'#5fd4e6',work:'#7fe0a8',life:'#f2a3c9',warn:'#f0c062'};
+const E='https://event.bymyway.com';
+// [id, 名稱, 群組, 說明, 狀態, 對 AI 說的一句話, 網址]
+const N=[
+ ['coach','大樹教練','core','所有 AI 與系統都圍著您轉。按下面按鈕到大樹入口，全部作品都在那。','ok','「賈維斯，今天哪裡亮黃燈？」',E+'/curated/go/'],
+ ['h_ai','AI 團隊','ai','Mac 軍師、Muse、赫米斯，加上 10 個小龍蝦分身。','ok','「AI 團隊全部報一下狀況」',E+'/console/a/c1fef52cd700'],
+ ['h_work','工作系統','work','活動、作品、顧問團、課程，全部自動連動。','ok','「工作系統有哪裡卡住？」',E+'/curated/go/'],
+ ['h_life','人脈與生活','life','名片、協會、校友會、朋友群組。','ok','「這週有誰該聯絡？」',E+'/associations/'],
+ ['junshi','Mac 軍師','ai','Mac 上的 Claude，負責策略判斷、修系統、上架網頁。網站是軍師記憶星球。','ok','「軍師，幫我把這頁改一下」',E+'/curated/jarvis-orb/memory/'],
+ ['muse','Muse（Mac／聯想）','ai','雲端寫手，兩個帳號記憶不通，靠信箱交接。','ok','「Muse，讀信後回報結論」','https://muse.ai/'],
+ ['hermes','赫米斯','ai','另一套 AI 閘道，跟分身共用 MiniMax 金鑰。','ok','「赫米斯今天用了多少額度？」',''],
+ ['b_main','小龍蝦主線','ai','Telegram／LINE 的主分身。網站是小龍蝦主控台。','ok','「小龍蝦，幫我查名片」','https://coach.bymyway.com/chat'],
+ ['b_kong','孔大哥的分身','ai','孔大哥專屬。','ok','「孔大哥的分身今天回了幾則？」',''],
+ ['b_peipei','巴哈（佩佩老師）','ai','佩佩老師專屬，做海報、簡報。','ok','「巴哈今天有沒有卡住？」',''],
+ ['b_bni','BNI 台南分身','ai','LINE「大臺南南區小幫手」。網站是對話監控。','ok','「BNI 台南群組有新問題嗎？」','https://bni.bymyway.com/chat'],
+ ['b_thoughts','教練都在想什麼','ai','好友來問教練的想法。網站是對話監控。','ok','「把我今天的碎碎念整理成三點」','https://seabiscuit.bymyway.com/chat'],
+ ['b_yijing','怡靜的分身','ai','怡靜 AI 群。網站是怡靜的個人頁。','ok','「怡靜那邊有待辦嗎？」',E+'/curated/chen-yijing/'],
+ ['b_yang','楊尚儒的分身','ai','楊尚儒老師專屬。網站是他的個人頁。','ok','「楊尚儒的分身狀況如何？」',E+'/curated/yang-shang-ru/'],
+ ['b_rong','榮樹下分身','ai','榮樹下 LINE 群。','ok','「榮樹下這週有誰預約？」',E+'/curated/rongtree/'],
+ ['b_yunxi','芸熙','ai','11/29 從 VPS 搬到 Mac。','ok','「芸熙試做一份簡報給我看」',''],
+ ['b_shan','杉榕（大A師兄）','ai','11/29 從 VPS 搬到 Mac。網站是大A師兄個人頁。','ok','「杉榕的簡報再優化一版」',E+'/curated/da-a-brother/'],
+ ['w_event','活動報名系統','work','報名、簽到、抽獎；網站是場次管理後台。','ok','「這場活動現在幾人報名？」',E+'/admin/sessions'],
+ ['w_talk','大樹小講','work','所有主講、協辦的活動。','ok','「大樹小講還缺哪幾場沒標？」',E+'/bigtree/'],
+ ['w_go','大樹入口','work','全部作品的總入口，照 10 類排好。','ok','「大樹入口幫我找 OO 那一頁」',E+'/curated/go/'],
+ ['w_sky','顧問師天團','work','人才軍火庫，首頁照片牆。','ok','「把 OO 放上顧問師天團」',E+'/curated/skyteam/'],
+ ['w_bni','BNI 商務團隊網站','work','真誠、真貴、真鑫、真鑽等分會網站，從分會總表進。','ok','「真誠分會網站換一張照片」','https://chapters.bymyway.com/'],
+ ['w_rpl','結繩領導學苑','work','百人導師、結繩戰報、傘繩線上課程。','ok','「傘繩課程這週有新學員嗎？」',E+'/curated/rpl-leadership/'],
+ ['w_edu','互動式教材','work','超能力、AI 影響力等現場互動頁，在大樹入口「故事・漫畫・報告・教材」類。','ok','「下一場用哪個互動頁？」',E+'/curated/go/'],
+ ['w_ismart','iSmart 開店平台','work','30 天試行中，等您登入與訂售價。','wn','「iSmart 試行進度報告」','https://www.bymyway.com.tw/'],
+ ['l_card','名片媒合','life','照片丟進資料夾，幾秒自動辨識入庫。網站是名片資料庫搜尋。','ok','「幫我查 OO 的名片」','https://namecard.bymyway.com/'],
+ ['l_tut','南應大校友會','life','理監事名單、校友之歌、邀請卡產生器。','ok','「幫 OO 做一張邀請卡」',E+'/tut/'],
+ ['l_assoc','協會的家','life','各協會頁面集合。','ok','「協會的家新增一個協會」',E+'/associations/'],
+ ['l_rong','榮樹下','life','官網預約、來賓資料表、Podcast。','ok','「下一集來賓資料補齊了嗎？」',E+'/curated/rongtree/'],
+ ['l_love','百萬人愛心消費運動','life','大A師兄（杉榕）的計畫，目標 2029 年 3 萬家愛心商店。','ok','「愛心消費運動簡報給我最新版」',E+'/curated/da-a-brother/']
+];
+const hubOf={ai:'h_ai',work:'h_work',life:'h_life'};
+const nodes=N.map(([id,name,g,desc,st,say,url])=>({id,name,g,desc,st,say,url,hub:id.startsWith('h_')||id==='coach'}));
+const links=[];
+nodes.forEach(n=>{if(n.id==='coach')return;if(n.id.startsWith('h_'))links.push({source:'coach',target:n.id,k:1});else links.push({source:hubOf[n.g],target:n.id,k:0});});
+[['b_shan','l_love'],['b_rong','l_rong'],['b_main','l_card'],['junshi','w_sky'],['junshi','w_go'],['w_event','w_talk'],['muse','junshi'],['b_peipei','l_tut']].forEach(([a,b])=>links.push({source:a,target:b,k:2}));
+const $=id=>document.getElementById(id);
+const col=n=>n.id==='coach'?C.core:(n.st==='wn'?C.warn:C[n.g]);
+const el=$('stage');
+const G=ForceGraph3D()(el).backgroundColor('#05090f').graphData({nodes,links})
+  .nodeColor(col).nodeOpacity(.95).nodeResolution(24).nodeVal(n=>n.id==='coach'?40:n.hub?14:4).nodeLabel(()=>'')
+  .linkColor(l=>l.k===2?'rgba(255,211,107,.55)':'rgba(140,200,230,.35)').linkWidth(l=>l.k===1?1.6:.6)
+  .linkDirectionalParticles(l=>l.k===2?3:1).linkDirectionalParticleWidth(1.6).linkDirectionalParticleSpeed(.006)
+  .linkDirectionalParticleColor(l=>l.k===2?C.core:'#bfefff').onNodeClick(n=>clickNode(n)).width(innerWidth).height(innerHeight);
+G.d3Force('charge').strength(-260);G.d3Force('link').distance(l=>l.k===1?70:l.k===2?90:45);
+const tags={};
+nodes.forEach(n=>{const d=document.createElement('div');d.className='lb'+(n.id==='coach'?' core':n.hub?' hub':'')+(n.url?' url':'');d.textContent=n.name;$('labels').appendChild(d);tags[n.id]=d;});
+let ang=0,auto=true,dist=320,sel=null;
+el.addEventListener('pointerdown',()=>auto=false);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick(){if(auto&&!reduce){ang+=.0016;G.cameraPosition({x:dist*Math.sin(ang),z:dist*Math.cos(ang)});}
+  nodes.forEach(n=>{if(n.x===undefined)return;const p=G.graph2ScreenCoords(n.x,n.y,n.z);const d=tags[n.id];d.style.left=p.x+'px';d.style.top=p.y+'px';});requestAnimationFrame(tick);}
+G.cameraPosition({x:0,y:40,z:dist});requestAnimationFrame(tick);
+addEventListener('resize',()=>G.width(innerWidth).height(innerHeight));
+const grp={core:'CORE',ai:'AI 團隊',work:'工作系統',life:'人脈與生活'};
+function clickNode(n){if(sel===n&&n.url){window.open(n.url,'_blank','noopener');return;}show(n);}
+function show(n){sel=n;$('cTag').textContent=grp[n.g];$('cName').textContent=n.name;$('cDesc').textContent=n.desc;
+  $('cStat').innerHTML=n.st==='wn'?'<span class="st wn">黃燈・要補</span>':'<span class="st ok">在跑</span>';$('cSay').textContent=n.say;
+  const o=$('open');if(n.url){o.href=n.url;o.textContent='打開「'+n.name+'」網站 ↗';o.hidden=false;}else o.hidden=true;
+  if(!n.hub&&n.x!==undefined){auto=false;const r=1+90/Math.hypot(n.x,n.y,n.z);G.cameraPosition({x:n.x*r,y:n.y*r,z:n.z*r},n,1200);}}
+$('copy').addEventListener('click',e=>{navigator.clipboard.writeText($('cSay').textContent).then(()=>e.target.textContent='已複製');setTimeout(()=>e.target.textContent='複製這句話',1500);});
+show(nodes[0]);
+/* 搜尋：星球上的星＋大樹入口全部作品 */
+let GO=null;fetch('/curated/go/data.js',{cache:'no-cache'}).then(r=>r.text()).then(t=>{GO=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));}).catch(()=>{});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function search(s){s=s.trim().toLowerCase();const box=$('res');if(!s){box.hidden=true;return;}const terms=s.split(/\s+/);box.textContent='';let cnt=0;
+  nodes.filter(n=>terms.every(w=>(n.name+' '+n.desc).toLowerCase().includes(w))).slice(0,5).forEach(n=>{const b=document.createElement('button');b.type='button';b.innerHTML='🪐 '+esc(n.name)+'<small>星球上的星，點了飛過去</small>';b.onclick=()=>{box.hidden=true;show(n);};box.append(b);cnt++;});
+  if(GO){const seen=new Set();GO.items.filter(it=>it&&it.u&&terms.every(w=>((it.n||'')+' '+(it.d||'')+' '+(it.kn||'')).toLowerCase().includes(w))).forEach(it=>{if(seen.has(it.u)||cnt>=30)return;seen.add(it.u);
+    const a=document.createElement('a');a.href=it.u;a.target='_blank';a.rel='noopener';a.innerHTML='↗ '+esc(it.n)+'<small>'+esc(it.kn||'')+'・'+esc(it.u.replace(/^https?:\/\//,''))+'</small>';box.append(a);cnt++;});}
+  if(!cnt){const d=document.createElement('div');d.style.padding='10px 12px';d.style.color='var(--dim)';d.textContent=GO?'找不到，換個字試試':'作品資料載入中，請稍等再打一次';box.append(d);}
+  box.hidden=false;}
+$('q').addEventListener('input',e=>search(e.target.value));
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('res').querySelector('a,button');if(f)f.click();}else if(e.key==='Escape'){$('res').hidden=true;}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#find'))$('res').hidden=true;});
+</script></body></html>
