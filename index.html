@@ -201,8 +201,8 @@ header{top:calc(46px + env(safe-area-inset-top,0px))!important}
 </head>
 <body>
 <div id="hub" role="tablist" aria-label="賈維斯版本切換">
-<button data-v="mac" class="on" role="tab">Mac 版</button>
-<button data-v="nav" role="tab">導航版</button>
+<button data-v="nav" class="on" role="tab">導航版</button>
+<button data-v="mac" role="tab">Mac 版</button>
 <button data-v="muse" role="tab">Muse 版</button>
 <button data-v="mem" role="tab">記憶星球</button>
 <button data-v="3d" role="tab">3D 版</button>
@@ -214,9 +214,9 @@ header{top:calc(46px + env(safe-area-inset-top,0px))!important}
   function go(v){bs.forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});
     if(v==="mac"){f.style.display="none";f.removeAttribute("src");}
     else{if(f.getAttribute("src")!==U[v])f.src=U[v];f.style.display="block";}
-    history.replaceState(null,"",v==="mac"?location.pathname:"#"+v);}
+    history.replaceState(null,"",v==="nav"?location.pathname:"#"+v);}
   bs.forEach(function(b){b.addEventListener("click",function(){go(b.dataset.v)})});
-  var h=location.hash.slice(1);if(U[h])go(h);
+  var h=location.hash.slice(1);go(h==="mac"||U[h]?h:"nav");
 })();
 </script>
 
