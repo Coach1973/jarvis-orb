@@ -201,7 +201,8 @@ header{top:calc(46px + env(safe-area-inset-top,0px))!important}
 </head>
 <body>
 <div id="hub" role="tablist" aria-label="賈維斯版本切換">
-<button data-v="nav" class="on" role="tab">導航版</button>
+<button data-v="v2" class="on" role="tab">🚀 導航新版 v2</button>
+<button data-v="nav" role="tab">導航 v1（保留）</button>
 <button data-v="mac" role="tab">Mac 版</button>
 <button data-v="muse" role="tab">Muse 版</button>
 <button data-v="mem" role="tab">記憶星球</button>
@@ -210,13 +211,13 @@ header{top:calc(46px + env(safe-area-inset-top,0px))!important}
 <iframe id="hubf" title="賈維斯其他版本"></iframe>
 <script>
 (function(){
-  var U={nav:"/jarvis-navigator/",muse:"/curated/jarvis-planet/",mem:"/curated/jarvis-orb/memory/","3d":"/curated/jarvis-orb/3d/"},f=document.getElementById("hubf"),bs=document.querySelectorAll("#hub button");
-  function go(v){bs.forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});
+  var U={v2:"/jarvis-navigator/v2/",nav:"/jarvis-navigator/",muse:"/curated/jarvis-planet/",mem:"/curated/jarvis-orb/memory/","3d":"/curated/jarvis-orb/3d/"},f=document.getElementById("hubf"),bs=document.querySelectorAll("#hub button");
+  function go(v){bs.forEach(function(b){var on=b.dataset.v===v;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false")});
     if(v==="mac"){f.style.display="none";f.removeAttribute("src");}
     else{if(f.getAttribute("src")!==U[v])f.src=U[v];f.style.display="block";}
-    history.replaceState(null,"",v==="nav"?location.pathname:"#"+v);}
+    history.replaceState(null,"",v==="v2"?location.pathname:"#"+v);}
   bs.forEach(function(b){b.addEventListener("click",function(){go(b.dataset.v)})});
-  var h=location.hash.slice(1);go(h==="mac"||U[h]?h:"nav");
+  var h=location.hash.slice(1);go(h==="mac"||U[h]?h:"v2");
 })();
 </script>
 
